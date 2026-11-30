@@ -11,6 +11,7 @@ import { signOut } from "@/features/auth/session";
 import { EmergencyCardPanel } from "@/features/emergency/card-panel";
 import { type LockedCard, lockedCards } from "@/features/emergency/use-unlocked-card";
 import { setLocked } from "@/features/lock/lock-store";
+import { useAlwaysProtected } from "@/features/lock/privacy";
 
 /**
  * Biometric lock (docs/04 §1). The only screen while locked; nothing signed-in is mounted. A
@@ -22,6 +23,7 @@ import { setLocked } from "@/features/lock/lock-store";
  * screen, nothing else of the account (H22).
  */
 export default function LockScreen() {
+  useAlwaysProtected("lock"); // the app lock: never captured, whatever the user allowed
   const t = useTranslations("app.lock");
   const e = useTranslations("app.emergency");
   const [state, setState] = useState<"idle" | "busy" | "failed" | "changed">("idle");

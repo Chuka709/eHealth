@@ -33,6 +33,8 @@ jest.mock("expo-screen-capture", () => ({
   preventScreenCaptureAsync: jest.fn(async () => undefined),
   enableAppSwitcherProtectionAsync: jest.fn(async () => undefined),
   disableAppSwitcherProtectionAsync: jest.fn(async () => undefined),
+  allowScreenCaptureAsync: jest.fn(async () => undefined),
+  usePreventScreenCapture: jest.fn(),
 }));
 jest.mock("expo-device", () => ({ modelName: "Pixel 8" }));
 jest.mock("expo-local-authentication", () => ({

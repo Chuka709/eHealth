@@ -1,6 +1,7 @@
 import type { components } from "@labtrack/shared";
 import { clearExports } from "@/features/emergency/export-cleanup";
 import { setBiometricOn, setLocked } from "@/features/lock/lock-store";
+import { protectAfterSignOut } from "@/features/lock/privacy";
 import { resetDeviceAlarmReport } from "@/features/meds/use-device-alarms";
 import { resetPushThrottle } from "@/features/push/push-token";
 import { resetActiveProfile } from "@/features/records/active-profile";
@@ -210,6 +211,7 @@ export async function wipeLocal(
   clearAccessToken();
   clearPendingActivationToken();
   setBiometricOn(false);
+  protectAfterSignOut(); // a user's "allow screenshots" never carries over
   setLocale("mn"); // the next user starts in the default language
   setWizardActive(false); // an unfinished onboarding is not the next session's
   resetPushThrottle(); // the next account sends its token at once
@@ -226,6 +228,7 @@ export async function wipeLocal(
     const keys = [
       secureKeys.refresh,
       secureKeys.biometric,
+      secureKeys.screenshots,
       secureKeys.unlockGate,
       secureKeys.account,
     ];

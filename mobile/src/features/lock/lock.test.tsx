@@ -48,6 +48,8 @@ jest.mock("expo-local-authentication", () => ({
 jest.mock("expo-screen-capture", () => ({
   preventScreenCaptureAsync: jest.fn(async () => undefined),
   enableAppSwitcherProtectionAsync: jest.fn(async () => undefined),
+  allowScreenCaptureAsync: jest.fn(async () => undefined),
+  usePreventScreenCapture: jest.fn(),
 }));
 
 const mockFetch = jest.fn<Promise<Response>, [Request]>();

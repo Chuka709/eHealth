@@ -38,6 +38,28 @@ jest.mock("expo-local-authentication", () => ({
   SecurityLevel: { BIOMETRIC_STRONG: 3 },
   getEnrolledLevelAsync: jest.fn(async () => 3),
 }));
+// the keys expo-screen-capture holds: capture is allowed only when none is held
+const mockCaptureKeys = new Set<string>();
+jest.mock("expo-screen-capture", () => {
+  const { useEffect } = jest.requireActual<typeof import("react")>("react");
+  return {
+    preventScreenCaptureAsync: jest.fn(async (key: string) => {
+      mockCaptureKeys.add(key);
+    }),
+    allowScreenCaptureAsync: jest.fn(async (key: string) => {
+      mockCaptureKeys.delete(key);
+    }),
+    enableAppSwitcherProtectionAsync: jest.fn(async () => undefined),
+    usePreventScreenCapture: (key: string) => {
+      useEffect(() => {
+        mockCaptureKeys.add(key);
+        return () => {
+          mockCaptureKeys.delete(key);
+        };
+      }, [key]);
+    },
+  };
+});
 
 type Handler = (request: Request) => Promise<Response> | Response;
 const mockFetch = jest.fn<Promise<Response>, [Request]>();
@@ -155,6 +177,7 @@ beforeEach(() => {
   mockStore.set("lt.device", "device-1");
   mockGate.ok = true;
   mockGate.invalidated = false;
+  mockCaptureKeys.clear();
   mockFetch.mockReset();
   sent.length = 0;
   globalThis.fetch = mockFetch as unknown as typeof fetch;
@@ -292,6 +315,90 @@ describe("biometric switch", () => {
     await fireEvent(screen.getByTestId("settings-biometric"), "valueChange", false);
     await waitFor(() => expect(mockStore.get("lt.biometric")).toBe("off"));
     expect(mockStore.has("lt.unlock_gate")).toBe(false);
+  });
+});
+
+describe("screenshots (user decision 2026.11.30)", () => {
+  test("off by default; allowing asks first, and cancelling keeps the protection", async () => {
+    await openSettings();
+    expect(mockCaptureKeys.has("app")).toBe(true);
+    await fireEvent(screen.getByTestId("settings-screenshots"), "valueChange", true);
+    expect(alert.mock.calls.at(-1)?.[0]).toBe("Дэлгэцийн зураг авахыг зөвшөөрөх үү?");
+    expect(alert.mock.calls.at(-1)?.[1]).toMatch(/галерейд хадгалагдаж/);
+    confirm("Болих");
+    expect(mockStore.has("lt.screenshots")).toBe(false);
+    expect(mockCaptureKeys.has("app")).toBe(true);
+  });
+
+  test("allowed after the warning, kept on this phone; turning off protects again", async () => {
+    mockStore.set("lt.account", "11111111-1111-4111-8111-111111111111");
+    await openSettings();
+    await fireEvent(screen.getByTestId("settings-screenshots"), "valueChange", true);
+    confirm("Зөвшөөрөх");
+    await waitFor(() =>
+      expect(mockStore.get("lt.screenshots")).toBe("on:11111111-1111-4111-8111-111111111111"),
+    );
+    expect(mockCaptureKeys.has("app")).toBe(false);
+    await fireEvent(screen.getByTestId("settings-screenshots"), "valueChange", false);
+    await waitFor(() => expect(mockStore.has("lt.screenshots")).toBe(false));
+    expect(mockCaptureKeys.has("app")).toBe(true);
+  });
+
+  test("a saved choice applies when the session is restored", async () => {
+    mockStore.set("lt.account", "11111111-1111-4111-8111-111111111111");
+    mockStore.set("lt.screenshots", "on:11111111-1111-4111-8111-111111111111");
+    await openSettings();
+    await waitFor(() => expect(mockCaptureKeys.has("app")).toBe(false));
+  });
+
+  test("a choice another account left behind is not this account's", async () => {
+    mockStore.set("lt.account", "11111111-1111-4111-8111-111111111111");
+    mockStore.set("lt.screenshots", "on:22222222-2222-4222-8222-222222222222");
+    await openSettings();
+    await waitFor(() => expect(mockCaptureKeys.has("app")).toBe(true));
+    expect(alert).not.toHaveBeenCalled();
+  });
+
+  test("with the biometric lock on, allowing needs the biometric", async () => {
+    mockStore.set("lt.biometric", "on");
+    mockStore.set("lt.unlock_gate", "1");
+    await renderRouter("./src/app", { initialUrl: "/" });
+    await fireEvent.press(await screen.findByRole("button", { name: /^Тохиргоо, tab/ }));
+    await screen.findByTestId("settings-screenshots");
+    mockGate.ok = false;
+    await fireEvent(screen.getByTestId("settings-screenshots"), "valueChange", true);
+    confirm("Зөвшөөрөх");
+    expect(await screen.findByText(/Тохиргоо өөрчлөгдсөнгүй/)).toBeOnTheScreen();
+    expect(mockStore.has("lt.screenshots")).toBe(false);
+    expect(mockCaptureKeys.has("app")).toBe(true);
+  });
+
+  test("deleting the account asks for the password on a protected screen", async () => {
+    await openSettings();
+    await fireEvent.press(screen.getByTestId("settings-delete-account"));
+    await waitFor(() => expect(mockCaptureKeys.has("always-delete-account")).toBe(true));
+  });
+
+  test("a password on screen is never captured, whatever the choice", async () => {
+    mockStore.set("lt.account", "11111111-1111-4111-8111-111111111111");
+    mockStore.set("lt.screenshots", "on:11111111-1111-4111-8111-111111111111");
+    await openSettings();
+    await waitFor(() => expect(mockCaptureKeys.has("app")).toBe(false));
+    await fireEvent.press(screen.getByTestId("settings-password"));
+    await waitFor(() => expect(mockCaptureKeys.has("always-password")).toBe(true));
+  });
+
+  test("signing out forgets the choice and protects at once", async () => {
+    mockStore.set("lt.account", "11111111-1111-4111-8111-111111111111");
+    mockStore.set("lt.screenshots", "on:11111111-1111-4111-8111-111111111111");
+    await openSettings();
+    await waitFor(() => expect(mockCaptureKeys.has("app")).toBe(false));
+    await fireEvent.press(screen.getByRole("button", { name: "Гарах" }));
+    confirm("Гарах");
+    expect(await screen.findByText("LabTrack MN-д тавтай морил")).toBeOnTheScreen();
+    expect(mockCaptureKeys.has("app")).toBe(true);
+    expect(mockCaptureKeys.has("always-auth")).toBe(true);
+    expect(mockStore.has("lt.screenshots")).toBe(false);
   });
 });
 

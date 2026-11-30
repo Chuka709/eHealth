@@ -2,8 +2,11 @@ import { Stack } from "expo-router";
 import { useTranslations } from "use-intl";
 
 import { useSession } from "@/features/auth/use-session";
+import { useAlwaysProtected } from "@/features/lock/privacy";
 
 export default function AuthLayout() {
+  // sign-in, activation, a password reset: never captured, whatever the user allowed
+  useAlwaysProtected("auth");
   const t = useTranslations("app.common");
   const status = useSession();
   // A notice (admin reset, report, deletion) is the only screen until the user acknowledges it.

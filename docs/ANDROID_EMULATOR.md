@@ -109,7 +109,8 @@ cd "F:\My Projects\eHealth\mobile"; npx expo run:android
   (`mobile/android`-аас), дараа нь `adb install -r app\build\outputs\apk\debug\app-debug.apk`.
 - **Локал production (release) build (8.5):** dev-ийн `mobile/android`-ыг бүү дар — хуулбарт:
   `mobile/`-ийн `app.config.ts assets eas.json expo-env.d.ts metro.config.js package.json src tsconfig.json
-  scripts node_modules`-ийг `dist/mobile-release/` руу (git-ignored; root `node_modules` нь эцэг хавтаснаас
+  scripts modules node_modules`-ийг `dist/mobile-release/` руу (`modules/dose-alarm/android` заавал — `robocopy /XD android`
+  нь түүнийг ч хасдаг тул `tar --exclude=build`-ээр хуулж, `diff -rq`-ээр шалгана; бодит утсанд `-PreactNativeArchitectures=arm64-v8a`) (git-ignored; root `node_modules` нь эцэг хавтаснаас
   олдоно) → `APP_VARIANT=production EXPO_PUBLIC_API_URL=https://… EXPO_PUBLIC_SUPPORT_PHONE=…
   EXPO_PUBLIC_PRIVACY_URL=https://… npx expo prebuild --platform android --no-install` (~1 мин) →
   `mobile/android/local.properties`-ийг хуулна (CMake 4.1.2 — үгүй бол урт замаар унана) → ижил env-тэй

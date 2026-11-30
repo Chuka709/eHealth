@@ -14,7 +14,7 @@ import { useColorScheme } from "react-native";
 import { restoreSession } from "@/features/auth/session";
 import { useSession } from "@/features/auth/use-session";
 import { useLocked } from "@/features/lock/lock-store";
-import { enablePrivacyProtection } from "@/features/lock/privacy";
+import { applyScreenshotChoice, enablePrivacyProtection } from "@/features/lock/privacy";
 import { useAppLock } from "@/features/lock/use-app-lock";
 import { I18nProvider } from "@/lib/i18n";
 import { showRemindersInForeground } from "@/lib/notifications";
@@ -71,6 +71,10 @@ function RootNavigator() {
   const status = useSession();
   const locked = useLocked();
   useSharedFiles(status, locked);
+  // the signed-in user's "allow screenshots" on this phone (protected until then)
+  useEffect(() => {
+    if (status === "signedIn") void applyScreenshotChoice();
+  }, [status]);
   // a font that fails to load falls back to the system font: never a blank app
   // icons too, so tab and row icons do not pop in after the splash
   const [fontsLoaded, fontError] = useFonts({ ...fontFiles, ...MaterialCommunityIcons.font });

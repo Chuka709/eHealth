@@ -12,6 +12,7 @@ import { Paragraph } from "@/components/text";
 import { signOut } from "@/features/auth/session";
 import { LOCK_AFTER_MINUTES } from "@/features/lock/biometric";
 import { useBiometricToggle } from "@/features/lock/use-biometric-toggle";
+import { useScreenshotToggle } from "@/features/lock/use-screenshot-toggle";
 import { usePalette } from "@/theme/use-palette";
 
 export default function SettingsScreen() {
@@ -19,6 +20,24 @@ export default function SettingsScreen() {
   const router = useRouter();
   const p = usePalette();
   const biometric = useBiometricToggle(t("lock.prompt"), t("settings.biometricDisablePrompt"));
+  const screenshots = useScreenshotToggle(t("lock.prompt"));
+
+  // allowing needs a warning first; turning protection back on needs none
+  const onScreenshots = (on: boolean) => {
+    if (!on) {
+      void screenshots.setOn(false);
+      return;
+    }
+    Alert.alert(
+      t("settings.screenshotsConfirmTitle"),
+      t("settings.screenshotsConfirmBody"),
+      [
+        { text: t("common.cancel"), style: "cancel" },
+        { text: t("settings.screenshotsConfirmOk"), onPress: () => void screenshots.setOn(true) },
+      ],
+      { cancelable: true },
+    );
+  };
 
   const confirmSignOut = () =>
     Alert.alert(
@@ -123,6 +142,23 @@ export default function SettingsScreen() {
         </Paragraph>
         {biometric.failed && <FormMessage kind="error" text={t("settings.biometricFailed")} />}
       </View>
+      <View
+        style={[styles.block, styles.near, { backgroundColor: p.surface, borderColor: p.border }]}
+      >
+        <Host matchContents={{ vertical: true }} style={styles.wide}>
+          <Switch
+            // a cancelled warning must leave the switch showing off: redrawn from the real state
+            key={String(screenshots.on)}
+            label={t("settings.screenshots")}
+            value={screenshots.on}
+            disabled={screenshots.busy}
+            onValueChange={onScreenshots}
+            testID="settings-screenshots"
+          />
+        </Host>
+        <Paragraph muted>{t("settings.screenshotsHint")}</Paragraph>
+        {screenshots.failed && <FormMessage kind="error" text={t("settings.screenshotsFailed")} />}
+      </View>
       <View style={styles.separated}>
         <Button variant="danger" label={t("settings.signOut")} onPress={confirmSignOut} />
       </View>
@@ -148,5 +184,6 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth * 2,
   },
   wide: { width: "100%" },
+  near: { marginTop: space.md },
   separated: { marginTop: space.xl },
 });

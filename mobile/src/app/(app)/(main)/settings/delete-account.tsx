@@ -8,12 +8,14 @@ import { PasswordField } from "@/components/password-field";
 import { Screen } from "@/components/screen";
 import { Paragraph } from "@/components/text";
 import type { TextFieldRef } from "@/components/text-field";
+import { useAlwaysProtected } from "@/features/lock/privacy";
 import { useDeleteAccount } from "@/features/me/use-account";
 import { formatDate } from "@/lib/dates";
 import { ApiError, useErrorText } from "@/lib/use-error-text";
 
 /** Account deletion from inside the app (App Store / Play requirement, docs/04 §1). */
 export default function DeleteAccountScreen() {
+  useAlwaysProtected("delete-account"); // a password is typed here: never captured
   const t = useTranslations("app");
   const errorText = useErrorText();
   const remove = useDeleteAccount();

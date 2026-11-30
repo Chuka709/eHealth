@@ -12,6 +12,7 @@ import { Segmented } from "@/components/segmented";
 import { InlineLoading, LoadingView, RetryView } from "@/components/state-view";
 import { Paragraph, Title } from "@/components/text";
 import { useRecordProfile } from "@/features/health/record-screens";
+import { useAlwaysProtected } from "@/features/lock/privacy";
 import { usePinnedProfile } from "@/features/records/active-profile";
 import { ProfileBanner } from "@/features/records/profile-banner";
 import { ProfileChanged } from "@/features/records/profile-changed";
@@ -51,6 +52,8 @@ function periodStart(period: Period, today: Date = new Date()): string | null {
  * viewer with the PIN; the owner sees each link's opens and revokes it at any time.
  */
 export default function ShareLinksScreen() {
+  // a new link and its PIN are shown here: never captured, whatever the user allowed
+  useAlwaysProtected("share-links");
   const t = useTranslations("app.shareLinks");
   const tc = useTranslations("app.common");
   const p = usePalette();

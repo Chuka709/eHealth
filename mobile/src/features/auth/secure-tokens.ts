@@ -19,6 +19,8 @@ export const secureKeys = {
   notice: "lt.notice",
   /** Biometric unlock choice of the signed-in user: "on" | "off" (removed on sign-out). */
   biometric: "lt.biometric",
+  /** The signed-in user's "allow screenshots on this phone": "on" (removed on sign-out). */
+  screenshots: "lt.screenshots",
   /**
    * Unlock key: readable only after a biometric check against the *current* enrollment (iOS
    * `.biometryCurrentSet`, Android Keystore with BIOMETRIC_STRONG, no passcode fallback). Adding
