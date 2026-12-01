@@ -186,7 +186,28 @@ const handlers: Record<string, Handler> = {
   },
 };
 
+// Only the clock is fixed (10:00 Ulaanbaatar today; timers stay real): which doses can be
+// recorded taken depends on it (the 3-hour window, DEVICE_TEST 38)
+const REAL_TIMERS = [
+  "nextTick",
+  "setImmediate",
+  "clearImmediate",
+  "setTimeout",
+  "clearTimeout",
+  "setInterval",
+  "clearInterval",
+  "queueMicrotask",
+  "requestAnimationFrame",
+  "cancelAnimationFrame",
+  "requestIdleCallback",
+  "cancelIdleCallback",
+  "hrtime",
+  "performance",
+] as const;
+const atUb = (hours: number) => Date.parse(morningDose()) + (hours - 8) * 3_600_000;
+
 beforeEach(() => {
+  jest.useFakeTimers({ now: atUb(10), doNotFake: [...REAL_TIMERS] });
   resetDeviceAlarmReport();
   queryClient.clear();
   clearAccessToken();
@@ -216,7 +237,10 @@ beforeEach(() => {
   globalThis.fetch = mockFetch as unknown as typeof fetch;
 });
 
-afterEach(() => queryClient.clear());
+afterEach(() => {
+  queryClient.clear();
+  jest.useRealTimers();
+});
 
 // Other libraries subscribe to AppState too (TanStack's focus manager): every listener is told.
 const appStateListeners = new Set<(state: AppStateStatus) => void>();
@@ -248,7 +272,9 @@ test("today's doses come from the dose history; a tap records one through the qu
   }
   expect(screen.getByTestId(`dose-${MED_ID}-20:00`)).toBeOnTheScreen();
   // a dose whose time has passed reads "not recorded", a coming one "not yet due" - never missed
-  expect(screen.getAllByText(/^(Тэмдэглээгүй|Цаг нь болоогүй)$/)).toHaveLength(2);
+  expect(screen.getAllByText(/^(Тэмдэглээгүй|Цаг нь болоогүй)/)).toHaveLength(2);
+  // 20:00 is 10 h away at 10:00: "Уусан" comes later, and the row says when (DEVICE_TEST 38)
+  expect(screen.getByText("Цаг нь болоогүй · 17:00 цагаас тэмдэглэнэ")).toBeOnTheScreen();
   // the monthly counts: plain numbers, nothing called missed
   expect(
     await screen.findByText(
@@ -329,6 +355,22 @@ test("a hand-typed medicine: the user says whether it is an immunosuppressant (Q
     name: "Сандиммун",
     user_category: "immunosuppressant",
   });
+});
+
+test("more than 3 hours ahead a dose offers no 'Уусан' - the server would refuse it", async () => {
+  jest.setSystemTime(atUb(4.5)); // 08:00 is 3.5 h away
+  await openMeds();
+  await screen.findByTestId(`dose-${MED_ID}-08:00`);
+  expect(screen.queryByRole("button", { name: /^Уусан — / })).toBeNull();
+  // skipping ahead stays possible (the server takes it up to 2 days ahead)
+  expect(screen.getAllByRole("button", { name: /^Алгассан — / }).length).toBeGreaterThan(0);
+});
+
+test("within 3 hours of its time a dose can be recorded taken", async () => {
+  jest.setSystemTime(atUb(5.5)); // 08:00 is 2.5 h away
+  await openMeds();
+  await screen.findByTestId(`dose-${MED_ID}-08:00`);
+  expect(screen.getAllByRole("button", { name: /^Уусан — / })).toHaveLength(1);
 });
 
 test("a dose change always asks from when (H8)", async () => {

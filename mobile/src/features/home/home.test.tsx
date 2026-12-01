@@ -168,7 +168,28 @@ const handlers: Record<string, Handler> = {
   },
 };
 
+// Only the clock is fixed (10:00 of the phone's day; timers stay real): which doses can be
+// recorded taken depends on it (the 3-hour window, DEVICE_TEST 38)
+const TEN_AM = localDay(new Date()).start + 10 * 3_600_000;
+const REAL_TIMERS = [
+  "nextTick",
+  "setImmediate",
+  "clearImmediate",
+  "setTimeout",
+  "clearTimeout",
+  "setInterval",
+  "clearInterval",
+  "queueMicrotask",
+  "requestAnimationFrame",
+  "cancelAnimationFrame",
+  "requestIdleCallback",
+  "cancelIdleCallback",
+  "hrtime",
+  "performance",
+] as const;
+
 beforeEach(() => {
+  jest.useFakeTimers({ now: TEN_AM, doNotFake: [...REAL_TIMERS] });
   queryClient.clear();
   clearAccessToken();
   setStatus("loading");
@@ -197,7 +218,10 @@ beforeEach(() => {
   globalThis.fetch = mockFetch as unknown as typeof fetch;
 });
 
-afterEach(() => queryClient.clear());
+afterEach(() => {
+  queryClient.clear();
+  jest.useRealTimers();
+});
 
 let transplants: Record<string, unknown>[] = [];
 let appointments: Record<string, unknown>[] = [];

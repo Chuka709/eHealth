@@ -9,6 +9,7 @@ import { Icon } from "@/components/icon";
 import { usePalette } from "@/theme/use-palette";
 
 import type { TodayDose } from "./plan";
+import { canRecordTaken, recordableFrom } from "./recording-window";
 import type { Medication } from "./use-medications";
 import {
   currentRecord,
@@ -359,6 +360,7 @@ export function TodayList({
                   first={i === 0}
                   dose={dose}
                   due={dose.slot.scheduledAt <= now}
+                  takeable={canRecordTaken(dose.slot.scheduledAt, now)}
                   busy={busy === key || checking === key || groupBusy === groupKey}
                   checking={checking === key}
                   settling={settling === key}
@@ -427,6 +429,7 @@ function DoseRow({
   first,
   dose,
   due,
+  takeable,
   busy,
   checking,
   settling,
@@ -436,6 +439,8 @@ function DoseRow({
   first: boolean;
   dose: TodayDose;
   due: boolean;
+  /** within the server's window: more than 3 h ahead it would be refused (DEVICE_TEST 38) */
+  takeable: boolean;
   busy: boolean;
   /** "Уусан" tapped, the server is asked whether it is already recorded (Q24) */
   checking: boolean;
@@ -470,7 +475,12 @@ function DoseRow({
         ? t("dose.stateSkipped")
         : due
           ? t("dose.stateNone")
-          : t("dose.upcoming");
+          : takeable
+            ? t("dose.upcoming")
+            : // when "Уусан" comes: the button is hidden until then (DEVICE_TEST 38)
+              t("dose.upcomingFrom", {
+                time: clockIn(recordableFrom(dose.slot.scheduledAt), dose.zone),
+              });
   const recorded = dose.state !== null;
   // how far from its time the dose was taken, as a fact - never "late" (Q23, Q25: no judgement)
   const offset =
@@ -497,7 +507,7 @@ function DoseRow({
           <Text style={[styles.name, { color: p.text }]}>{name}</Text>
           {amount && <Text style={[styles.body, { color: p.textMuted }]}>{amount}</Text>}
         </View>
-        {dose.state === null && (
+        {dose.state === null && takeable && (
           // stays on the right even when a large font wraps it onto its own line
           <View style={styles.primary}>
             <Button

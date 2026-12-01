@@ -459,6 +459,7 @@
         "undo": "Undo",
         "undoLabel": "Undo — {time} {name}",
         "upcoming": "Not yet due",
+        "upcomingFrom": "Not yet due · can be recorded from {time}",
         "saveFailed": "The record was not saved. Try again.",
         "undoFailed": "Could not undo. Try again when connected.",
         "stateTakenBy": "Taken — {who}, {time}",

@@ -10,7 +10,8 @@
     "./messages/mn.json": "./messages/mn.json",
     "./messages/en.json": "./messages/en.json",
     "./consent-versions.json": "./consent-versions.json",
-    "./fixtures/dose-slots.json": "./fixtures/dose-slots.json"
+    "./fixtures/dose-slots.json": "./fixtures/dose-slots.json",
+    "./fixtures/recording-window.json": "./fixtures/recording-window.json"
   },
   "scripts": {
     "gen": "openapi-typescript openapi.json -o src/api/schema.d.ts",
