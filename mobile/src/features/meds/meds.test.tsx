@@ -358,19 +358,20 @@ test("a hand-typed medicine: the user says whether it is an immunosuppressant (Q
 });
 
 test("more than 3 hours ahead a dose offers no 'Уусан' - the server would refuse it", async () => {
-  jest.setSystemTime(atUb(4.5)); // 08:00 is 3.5 h away
+  // the 20:00 dose: on the phone's same day in Ulaanbaatar and in UTC (CI), unlike an early hour
+  jest.setSystemTime(atUb(16.5)); // 20:00 is 3.5 h away
   await openMeds();
-  await screen.findByTestId(`dose-${MED_ID}-08:00`);
-  expect(screen.queryByRole("button", { name: /^Уусан — / })).toBeNull();
+  const row = within(await screen.findByTestId(`dose-${MED_ID}-20:00`));
+  expect(row.queryByRole("button", { name: /^Уусан — / })).toBeNull();
   // skipping ahead stays possible (the server takes it up to 2 days ahead)
-  expect(screen.getAllByRole("button", { name: /^Алгассан — / }).length).toBeGreaterThan(0);
+  expect(row.getByRole("button", { name: /^Алгассан — / })).toBeOnTheScreen();
 });
 
 test("within 3 hours of its time a dose can be recorded taken", async () => {
-  jest.setSystemTime(atUb(5.5)); // 08:00 is 2.5 h away
+  jest.setSystemTime(atUb(17.5)); // 20:00 is 2.5 h away
   await openMeds();
-  await screen.findByTestId(`dose-${MED_ID}-08:00`);
-  expect(screen.getAllByRole("button", { name: /^Уусан — / })).toHaveLength(1);
+  const row = within(await screen.findByTestId(`dose-${MED_ID}-20:00`));
+  expect(row.getByRole("button", { name: /^Уусан — / })).toBeOnTheScreen();
 });
 
 test("a dose change always asks from when (H8)", async () => {
