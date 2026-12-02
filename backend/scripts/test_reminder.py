@@ -1,5 +1,6 @@
-"""Real-phone reminder checks (docs/DEVICE_TEST.md): adds a made-up medicine "Туршилтын эм"
-with reminders a few minutes from now to demo_kidney (dev stack only, `just seed-demo` first).
+"""Real-phone reminder checks (docs/DEVICE_TEST.md): gives demo_kidney one made-up medicine
+"Туршилтын эм" with reminders a few minutes from now (dev stack only, `just seed-demo` first).
+Each run replaces the previous one: there is never more than one test medicine.
 
     cd backend && uv run python scripts/test_reminder.py 4 8 12      # minutes from now
     cd backend && uv run python scripts/test_reminder.py --clean     # remove them all again
@@ -28,15 +29,16 @@ def main() -> int:
     with httpx.Client(base_url=BASE, timeout=30) as c:
         u = User(c, "demo_kidney", creds["DEMO_PASSWORD"])
         pid = u.profile("Батболд Дорж")
+        # every test medicine made before, with its doses (the owner may erase them): a run
+        # replaces the last one, so the demo never collects test medicines
+        gone = 0
+        for med in u.get(f"/patients/{pid}/medications"):
+            if med["name"] == NAME:
+                c.delete(
+                    f"/api/v1/patients/{pid}/medications/{med['id']}", headers=u.h
+                ).raise_for_status()
+                gone += 1
         if sys.argv[1:] == ["--clean"]:
-            # every test medicine this script made, with its doses (the owner may erase them)
-            gone = 0
-            for med in u.get(f"/patients/{pid}/medications"):
-                if med["name"] == NAME:
-                    c.delete(
-                        f"/api/v1/patients/{pid}/medications/{med['id']}", headers=u.h
-                    ).raise_for_status()
-                    gone += 1
             sys.stdout.write(f"removed {gone} test medicine(s)\n")
             return 0
         minutes = [int(m) for m in sys.argv[1:]] or [4, 8, 12]
