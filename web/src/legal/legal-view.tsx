@@ -3,13 +3,13 @@ import Link from "next/link";
 
 import { type Block, LEGAL, type LegalLocale, type LegalPage } from "./content";
 
-const PATHS: Record<LegalPage, string> = {
+export const PATHS: Record<LegalPage, string> = {
   privacy: "/privacy",
   terms: "/terms",
   deletion: "/account-deletion",
 };
 
-const NAV: Record<LegalLocale, Record<LegalPage, string>> = {
+export const NAV: Record<LegalLocale, Record<LegalPage, string>> = {
   mn: { privacy: "Нууцлалын бодлого", terms: "Үйлчилгээний нөхцөл", deletion: "Аккаунт устгах" },
   en: { privacy: "Privacy policy", terms: "Terms of use", deletion: "Delete account" },
 };
@@ -20,10 +20,10 @@ const UI = {
 } as const;
 
 // a 44 px touch target (as components/ui.tsx); the current page reads bold, not underlined
-const link =
+export const link =
   "inline-flex min-h-11 items-center text-blue-800 underline hover:text-blue-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 aria-[current=page]:font-bold aria-[current=page]:text-slate-900 aria-[current=page]:no-underline";
 
-const href = (page: LegalPage, locale: LegalLocale) =>
+export const href = (page: LegalPage, locale: LegalLocale) =>
   locale === "en" ? `${PATHS[page]}?lang=en` : PATHS[page];
 
 /** Store reviewers and users must find these: indexed, unlike the rest of the site. */

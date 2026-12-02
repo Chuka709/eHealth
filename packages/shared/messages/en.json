@@ -2305,6 +2305,25 @@
       "rangeFrom": "Records from {from}",
       "rangeTo": "Records up to {to}",
       "notShared": "Not shared by this link: {sections}."
+    },
+    "home": {
+      "title": "LabTrack MN",
+      "lead": "A phone app for organ transplant recipients: lab results, everyday medicines and treatment history kept in order, in one place.",
+      "whatTitle": "What it does",
+      "what": [
+        "AI reads a photo or PDF of your lab report into a draft, which may contain mistakes. Only values you have checked against the original report and confirmed appear on the trend charts. You can also type results in yourself.",
+        "Records your medicines with the doses and times your doctor prescribed, and reminds you at the times you set.",
+        "Keeps your transplant, treatment and measurement records.",
+        "Shares them with your doctor through a time-limited link with a PIN."
+      ],
+      "limitsTitle": "Please note",
+      "limits": "The app gives no diagnosis or treatment advice, does not interpret your results and never suggests a dose. Make decisions about your treatment with your doctor. Reminders may not arrive, depending on your phone's settings — do not rely on them alone. In an emergency, call 103.",
+      "accessTitle": "How to get an account",
+      "access": "This is a closed-group app: accounts are created only by the service's staff, who give you an activation code (QR or SMS). There is no self sign-up.",
+      "doctorTitle": "For doctors who received a link",
+      "doctor": "Open the link in full (not cut off), then enter the 6-digit PIN the patient gave you separately (for example, by voice). The records were entered by the patient, or read by AI and confirmed by the patient — check them against the original report before any clinical decision.",
+      "switchTo": "Монгол",
+      "nav": "Legal documents"
     }
   }
 }
