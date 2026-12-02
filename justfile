@@ -61,7 +61,8 @@ redelete since logfile *args:
 unlock-admin username:
     {{compose}} run --rm migrate python -m labtrack.cli unlock-admin {{username}}
 
-# Admin web end to end against the running stack (`just up` first). Creates a throwaway admin.
+# Web end to end against the running stack (`just up` first). Creates a throwaway admin;
+# the share-viewer spec uses the demo accounts (`just seed-demo`) and is skipped without them.
 e2e-web *args:
     {{pnpm}} --filter web exec playwright test {{args}}
 
