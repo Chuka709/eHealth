@@ -55,6 +55,11 @@ patchedDependencies:
 # Security fixes in transitive packages (8.4 dependency scan): node-forge in @expo/cli.
 overrides:
   node-forge: 1.4.3
+  # advisories fixed in the same major (2026-12): CLI/Metro tooling only, never the app bundle
+  cross-spawn@7: ^7.1.0
+  ws@7: ^7.5.14
+  ws@8: ^8.23.0
+  terser@5: ^5.51.3
 # `pnpm audit` (just release-check, CI): advisories accepted with a reason; review by 2027-02-01.
 auditConfig:
   ignoreGhsas:
@@ -64,3 +69,6 @@ auditConfig:
     # minimatch ReDoS: fixed only in 11.x (major); only in @expo/fingerprint at build time,
     # on our own globs.
     - GHSA-g3hv-75wg-m249
+    # minimatch.escape() mismatch: fixed only in 11.x (major); same build-time tools as above,
+    # and nothing of ours calls escape().
+    - GHSA-c859-jr93-m5j4
