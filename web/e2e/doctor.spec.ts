@@ -110,11 +110,28 @@ test("password, then the phone's approval, opens the dashboard; sign-out ends it
   expect(ok.status()).toBe(204);
 
   await expect(page).toHaveURL(/\/doctor$/, { timeout: 15_000 });
-  await expect(page.getByText(/Ганбат \(эмч\) нэвтэрсэн/)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Өвчтөнүүд" })).toBeVisible();
   // a minute later the access cookie is gone: the proxy refreshes and the page still opens
   await page.context().clearCookies({ name: "__Host-labtrack_doc_at" });
   await page.goto("/doctor");
-  await expect(page.getByText(/Ганбат \(эмч\) нэвтэрсэн/)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Өвчтөнүүд" })).toBeVisible();
+
+  // W2: the invited patient, then their overview - allergies, transplant, key results, meds
+  await page
+    .getByRole("link", { name: /Батболд/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/doctor\/patients\//);
+  await expect(page.getByRole("heading", { level: 1, name: /Батболд/ })).toBeVisible();
+  for (const section of ["Харшил", "Шилжүүлэн суулгалт", "Гол үзүүлэлтүүд", "Одоо уудаг эм"]) {
+    await expect(page.getByRole("heading", { level: 2, name: section })).toBeVisible();
+  }
+  await expect(page.getByText("Пенициллин")).toBeVisible();
+  await expect(page.getByText(/үнэлгээ биш/)).toBeVisible();
+  // a profile this doctor was not invited to is not found
+  await page.goto("/doctor/patients/00000000-0000-4000-8000-000000000000");
+  await expect(page.getByRole("heading", { level: 1, name: "Өвчтөн олдсонгүй" })).toBeVisible();
+  await page.goto("/doctor");
 
   await page.getByRole("button", { name: "Гарах" }).click();
   await expect(page).toHaveURL(/\/doctor\/login$/);

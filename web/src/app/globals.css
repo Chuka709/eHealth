@@ -12,6 +12,21 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-noto);
+  --font-chart: var(--font-golos);
+}
+
+/* The doctor's dashboard (docs/DESIGN_DOCTOR_WEB.md): ink, sky, graft, specimen, allergy. */
+@theme {
+  --color-ink: #14213d;
+  --color-ink-soft: #3d4a63;
+  --color-ink-line: #d5dbe5;
+  --color-sky: #f2f5f8;
+  --color-graft: #0e6e62;
+  --color-graft-wash: #dcefeb;
+  --color-specimen: #9a5507;
+  --color-specimen-wash: #fdf3e1;
+  --color-allergy: #b42318;
+  --color-allergy-wash: #fdecea;
 }
 
 body {

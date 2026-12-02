@@ -57,6 +57,11 @@ async def test_invite_accept_read_only_and_the_owner_sees_who_opened_it(
         )
         assert r.status_code == 204
         assert (await c.get(f"{base}/transplants", headers=doc)).status_code == 200
+        # the doctor sees until when (their web list, W2); the owner's own has no end
+        [mine] = (await c.get("/api/v1/patients", headers=doc)).json()
+        assert (mine["access_level"], mine["access_expires_at"] is not None) == ("doctor", True)
+        own = (await c.get("/api/v1/patients", headers=owner)).json()
+        assert all(p["access_expires_at"] is None for p in own)
         # read-only: no writes, no management
         r = await c.delete(f"{base}/vitals/00000000-0000-4000-8000-000000000009", headers=doc)
         assert r.status_code == 403

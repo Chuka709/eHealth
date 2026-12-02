@@ -21267,6 +21267,18 @@
             ],
             "title": "Access Level"
           },
+          "access_expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Expires At"
+          },
           "is_minor": {
             "type": "boolean",
             "title": "Is Minor"

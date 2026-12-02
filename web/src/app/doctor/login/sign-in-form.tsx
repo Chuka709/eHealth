@@ -64,7 +64,11 @@ export function SignInForm() {
         ) : (
           <>
             <Alert tone="warn">{t("web.doctor.codeEnded")}</Alert>
-            <Button type="button" onClick={() => window.location.reload()}>
+            <Button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="bg-ink text-[15px] hover:bg-ink-soft focus-visible:outline-graft"
+            >
               {t("web.doctor.restart")}
             </Button>
           </>
@@ -94,7 +98,11 @@ export function SignInForm() {
         />
       </Field>
       {state && !state.ok ? <Alert tone="danger">{t(`error.${state.code}`)}</Alert> : null}
-      <Button type="submit" disabled={pending}>
+      <Button
+        type="submit"
+        disabled={pending}
+        className="bg-ink text-[15px] hover:bg-ink-soft focus-visible:outline-graft"
+      >
         {pending ? t("admin.common.saving") : t("web.doctor.continue")}
       </Button>
     </form>

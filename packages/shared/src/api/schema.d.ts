@@ -4076,6 +4076,8 @@ export interface components {
              * @enum {string}
              */
             access_level: "owner" | "caregiver" | "doctor" | "viewer";
+            /** Access Expires At */
+            access_expires_at?: string | null;
             /** Is Minor */
             is_minor: boolean;
             /**

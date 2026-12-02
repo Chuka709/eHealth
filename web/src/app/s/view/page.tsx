@@ -1,37 +1,15 @@
 import type { components } from "@labtrack/shared";
-import { flagGlyph } from "@labtrack/shared";
 import { getTranslations } from "next-intl/server";
 
-import { Alert, Badge, Button, Card, type Tone } from "@/components/ui";
+import { Alert, Badge, Button, Card } from "@/components/ui";
 import { formatDate, formatPartial } from "@/lib/dates";
 import { doseText } from "@/lib/dose";
+import { FLAGS, flagTone } from "@/lib/flags";
 import { shareApi, shareSession } from "@/lib/server/share";
 
 import { endShare } from "../actions";
 
 type Lab = components["schemas"]["SharedLabOut"];
-
-/** The server's flag only (rule 6): colour + glyph + text, never colour alone. */
-function flagTone(flag: string | null | undefined): { tone: Tone; glyph: string } {
-  if (flag === "critical_low" || flag === "critical_high") {
-    return { tone: "danger", glyph: flagGlyph.critical };
-  }
-  if (flag === "low") return { tone: "info", glyph: flagGlyph.low };
-  if (flag === "high") return { tone: "warn", glyph: flagGlyph.high };
-  if (flag === "abnormal") return { tone: "warn", glyph: flagGlyph.abnormal };
-  if (flag === "normal") return { tone: "ok", glyph: flagGlyph.normal };
-  return { tone: "neutral", glyph: flagGlyph.no_reference };
-}
-
-const FLAGS = new Set([
-  "normal",
-  "low",
-  "high",
-  "critical_low",
-  "critical_high",
-  "abnormal",
-  "no_reference",
-]);
 
 /** Read-only view of what the link shares (Phase 7.3). Nothing here computes or judges. */
 export default async function ShareViewPage() {

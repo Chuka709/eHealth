@@ -83,6 +83,8 @@ class PatientOut(BaseModel):
     birth_date: date | None
     sex: Sex
     access_level: Literal["owner", "caregiver", "doctor", "viewer"]
+    # a doctor's or viewer's access ends then (None: until the owner revokes it)
+    access_expires_at: datetime | None = None
     is_minor: bool
     # a minor's profile without its owner's consents in force: only enough to ask for them
     consent_required: bool = False
@@ -117,7 +119,8 @@ class PatientUpdate(_Strict):
 
 _SELECT = (
     "select p.id, p.full_name, p.relation, p.birth_date, p.sex::text as sex,"
-    " a.level::text as access_level, is_minor_patient(p.id) as is_minor, p.created_at"
+    " a.level::text as access_level, a.expires_at as access_expires_at,"
+    " is_minor_patient(p.id) as is_minor, p.created_at"
     " from patients p join patient_access a"
     " on a.patient_id = p.id and a.user_id = app_user_id()"
     " where can_read_patient(p.id)"
