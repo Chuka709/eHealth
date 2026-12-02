@@ -15,9 +15,20 @@ def _auth(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
-async def _phone(c: AsyncClient, username: str) -> str:
+async def _phone(c: AsyncClient, username: str, owner_engine: AsyncEngine | None = None) -> str:
+    """A phone session; with `owner_engine`, one signed in two days ago (0051: only a phone
+    signed in for at least 24 hours approves)."""
     r = await c.post("/api/v1/auth/login", json=login_body(username))
     assert r.status_code == 200
+    if owner_engine is not None:
+        async with owner_engine.connect() as conn, conn.begin():
+            await conn.execute(
+                bound_text(
+                    "update sessions set family_expires_at = family_expires_at - interval '2 days'"
+                    " where user_id = (select id from users where username = :u)"
+                ),
+                {"u": username},
+            )
     return str(r.json()["access_token"])
 
 
@@ -35,7 +46,7 @@ async def test_password_then_phone_approval_makes_a_web_session(
 ) -> None:
     _, doctor = await make_active_user(owner_engine, role="doctor")
     async with client_from() as c:
-        phone = await _phone(c, doctor)
+        phone = await _phone(c, doctor, owner_engine)
         started = await _start(c, doctor)
         pending = await c.post("/api/v1/auth/web/poll", json={"poll": started["poll"]})
         assert pending.json() == {"status": "pending", "tokens": None}
@@ -88,7 +99,7 @@ async def test_the_qr_alone_finishes_nothing_and_another_account_cannot_approve(
         # someone who saw the screen has the QR, not the poll token
         stolen = await c.post("/api/v1/auth/web/poll", json={"poll": started["qr"]})
         assert stolen.status_code == 401
-        stranger = await _phone(c, other)
+        stranger = await _phone(c, other, owner_engine)
         for path in ("peek", "approve"):
             r = await c.post(
                 f"/api/v1/auth/web/{path}", json={"qr": started["qr"]}, headers=_auth(stranger)
@@ -134,7 +145,7 @@ async def test_a_web_session_cannot_approve_and_an_old_attempt_has_ended(
 ) -> None:
     _, doctor = await make_active_user(owner_engine, role="doctor")
     async with client_from() as c:
-        phone = await _phone(c, doctor)
+        phone = await _phone(c, doctor, owner_engine)
         first = await _start(c, doctor)
         await c.post("/api/v1/auth/web/approve", json={"qr": first["qr"]}, headers=_auth(phone))
         web = (await c.post("/api/v1/auth/web/poll", json={"poll": first["poll"]})).json()
@@ -175,3 +186,40 @@ async def test_an_admin_account_is_not_known_here(
         r = await c.post("/api/v1/auth/web/start", json={"username": admin, "password": PASSWORD})
     assert r.status_code == 401
     assert r.json()["code"] == "auth.invalid_credentials"
+
+
+async def test_a_phone_signed_in_just_now_cannot_approve(
+    owner_engine: AsyncEngine, client_from: ClientFactory
+) -> None:
+    """Someone who learned the password and signs in on their own phone gets no web session
+    with it: only a phone signed in for at least 24 hours approves (0051)."""
+    _, doctor = await make_active_user(owner_engine, role="doctor")
+    async with client_from() as c:
+        fresh = await _phone(c, doctor)
+        started = await _start(c, doctor)
+        r = await c.post(
+            "/api/v1/auth/web/approve", json={"qr": started["qr"]}, headers=_auth(fresh)
+        )
+        assert r.status_code == 403
+        assert r.json()["code"] == "auth.web_phone_too_new"
+        still = await c.post("/api/v1/auth/web/poll", json={"poll": started["poll"]})
+        assert still.json()["status"] == "pending"
+
+
+async def test_the_phone_is_shown_a_fixed_browser_name_and_the_network(
+    owner_engine: AsyncEngine, client_from: ClientFactory
+) -> None:
+    _, doctor = await make_active_user(owner_engine, role="doctor")
+    async with client_from() as c:
+        spoof = await c.post(
+            "/api/v1/auth/web/start",
+            json={"username": doctor, "password": PASSWORD, "browser": "Таны эмнэлгийн компьютер"},
+        )
+        assert spoof.status_code == 422  # never a caller-chosen text
+        phone = await _phone(c, doctor, owner_engine)
+        started = await _start(c, doctor)
+        peek = await c.post(
+            "/api/v1/auth/web/peek", json={"qr": started["qr"]}, headers=_auth(phone)
+        )
+    assert peek.json()["browser"] == "Chrome, Windows"
+    assert "network" in peek.json()

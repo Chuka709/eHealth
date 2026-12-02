@@ -41,6 +41,7 @@
     "auth.session_not_found",
     "auth.web_doctors_only",
     "auth.web_login_invalid",
+    "auth.web_phone_too_new",
     "caregiver.alert_not_found",
     "caregiver.consent_required",
     "caregiver.invitation_not_found",

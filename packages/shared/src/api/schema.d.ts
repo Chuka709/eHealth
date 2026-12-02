@@ -5633,6 +5633,8 @@ export interface components {
              * Format: date-time
              */
             expires_at: string;
+            /** Network */
+            network: string | null;
         };
         /** WebPollRequest */
         WebPollRequest: {

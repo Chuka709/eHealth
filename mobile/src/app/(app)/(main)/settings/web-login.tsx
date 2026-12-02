@@ -90,6 +90,9 @@ export default function WebLoginScreen() {
               time: formatDateTime(attempt.created_at),
             })}
           </Paragraph>
+          {attempt.network ? (
+            <Paragraph muted>{t("network", { network: attempt.network })}</Paragraph>
+          ) : null}
           <FormMessage kind="warning" text={t("notYou")} />
           <Button
             label={t("approve")}

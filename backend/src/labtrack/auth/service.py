@@ -369,6 +369,7 @@ class WebAttempt:
     browser: str | None
     created_at: datetime
     expires_at: datetime
+    network: str | None
 
 
 async def web_login_peek(db: AsyncSession, *, qr: str) -> WebAttempt:
@@ -378,17 +379,21 @@ async def web_login_peek(db: AsyncSession, *, qr: str) -> WebAttempt:
     ).one_or_none()
     if row is None:
         raise AppError(404, "auth.web_login_invalid")
-    return WebAttempt(row.browser, row.created_at, row.expires_at)
+    return WebAttempt(row.browser, row.created_at, row.expires_at, row.network)
 
 
 async def web_login_approve(db: AsyncSession, *, qr: str, session_id: UUID) -> None:
-    ok = (
+    result = (
         await db.execute(
             bound_text("select web_login_approve(:q, :s)"),
             {"q": sha256_hex(qr), "s": session_id},
         )
     ).scalar_one()
-    if not ok:
+    if result == "young":
+        # a phone signed in with the password only just now does not count as the doctor's own
+        # (otherwise a known password would be enough - 0051)
+        raise AppError(403, "auth.web_phone_too_new")
+    if result != "ok":
         raise AppError(404, "auth.web_login_invalid")
 
 

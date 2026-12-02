@@ -1819,7 +1819,8 @@
       "done": "Signed in on the computer.",
       "doneHint": "The computer's session ends after 15 minutes without activity or after 8 hours. You can sign it out any time from “Signed-in devices”.",
       "close": "Close",
-      "notConfirmed": "Not approved: it was not confirmed with your fingerprint or face."
+      "notConfirmed": "Not approved: it was not confirmed with your fingerprint or face.",
+      "network": "Network address: {network}"
     }
   },
   "status": {
@@ -1870,7 +1871,8 @@
       "account_reported": "You reported “I didn't ask for this”, so the account was locked and signed out everywhere.",
       "deletion_pending": "Your account deletion request is pending, so it was signed out everywhere.",
       "web_doctors_only": "Only doctors' accounts sign in on the web. Patients use the phone app.",
-      "web_login_invalid": "This sign-in code is not valid or has expired. Start again on the computer and scan the new QR code."
+      "web_login_invalid": "This sign-in code is not valid or has expired. Start again on the computer and scan the new QR code.",
+      "web_phone_too_new": "This phone signed in less than 24 hours ago, so it cannot approve a computer sign-in. Approve it with the phone you have been using."
     },
     "caregiver": {
       "consent_required": "Before inviting, give the “Sharing with caregivers” consent.",

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -37,6 +38,30 @@ test.beforeAll(async ({ baseURL }) => {
   const session = (await login.json()) as { access_token: string; refresh_token: string };
   phone = { Authorization: `Bearer ${session.access_token}` };
   phoneRefresh = session.refresh_token;
+  // the doctor's own phone, signed in for days (0051: a phone signed in just now cannot approve)
+  execFileSync(
+    "docker",
+    [
+      "compose",
+      "-f",
+      "infra/docker-compose.yml",
+      "--env-file",
+      ".env",
+      "exec",
+      "-T",
+      "postgres",
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "labtrack",
+      "-tAc",
+      "update sessions set family_expires_at = family_expires_at - interval '2 days'" +
+        " where user_id = (select id from users where username = 'demo_doctor')" +
+        " and platform = 'android' and revoked_at is null",
+    ],
+    { cwd: root, encoding: "utf8" },
+  );
 });
 
 test.afterAll(async () => {

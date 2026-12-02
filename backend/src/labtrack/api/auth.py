@@ -196,8 +196,14 @@ async def revoke_session(session_id: UUID, claims: Claims, db: UserDb) -> Respon
 
 # --- a doctor's web sign-in (W1, 0050): password here, approval in the phone app -----------
 
+# Only names from a fixed list (web/src/lib/server/doctor.ts browserLabel): the phone shows it,
+# so no caller-chosen text ("Your hospital PC") can pose as the doctor's computer (review W1).
 Browser = Annotated[
-    str | None, StringConstraints(max_length=200), AfterValidator(clean_device_label)
+    str | None,
+    StringConstraints(
+        pattern=r"^(?:(?:Chrome|Edge|Firefox|Safari)(?:, (?:Windows|macOS|Linux|Android|iOS))?"
+        r"|Windows|macOS|Linux|Android|iOS)$"
+    ),
 ]
 
 
@@ -230,6 +236,7 @@ class WebAttemptOut(BaseModel):
     browser: str | None
     created_at: datetime
     expires_at: datetime
+    network: str | None  # the address the attempt came from (as Caddy saw it)
 
 
 @router.post(
@@ -271,7 +278,9 @@ async def web_poll(body: WebPollRequest, request: Request, db: AnonymousDb) -> W
 async def web_peek(body: WebQrRequest, db: UserDb) -> WebAttemptOut:
     """The phone app, after scanning: which computer asks to sign in as me (or 404)."""
     a = await service.web_login_peek(db, qr=body.qr)
-    return WebAttemptOut(browser=a.browser, created_at=a.created_at, expires_at=a.expires_at)
+    return WebAttemptOut(
+        browser=a.browser, created_at=a.created_at, expires_at=a.expires_at, network=a.network
+    )
 
 
 @router.post(

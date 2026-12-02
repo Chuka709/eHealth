@@ -30,11 +30,15 @@ async function refreshDoctor(
   const refresh = request.cookies.get(DOCTOR_REFRESH)?.value;
   if (!refresh) return "ended";
   if (request.cookies.has(DOCTOR_ACCESS)) return null;
-  let rotation = rotations.get(refresh);
+  const ip = request.headers.get(CLIENT_IP_HEADER)?.trim();
+  // shared only with the same browser (address and user agent): someone presenting a copied
+  // token from elsewhere is sent to the API, whose reuse detection ends the session
+  const key = `${refresh}|${ip ?? ""}|${request.headers.get("user-agent") ?? ""}`;
+  let rotation = rotations.get(key);
   if (!rotation) {
-    rotation = rotate(refresh, request.headers.get(CLIENT_IP_HEADER)?.trim());
-    rotations.set(refresh, rotation);
-    setTimeout(() => rotations.delete(refresh), 15_000);
+    rotation = rotate(refresh, ip);
+    rotations.set(key, rotation);
+    setTimeout(() => rotations.delete(key), 15_000);
   }
   return rotation;
 }

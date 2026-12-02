@@ -26581,13 +26581,25 @@
             "type": "string",
             "format": "date-time",
             "title": "Expires At"
+          },
+          "network": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Network"
           }
         },
         "type": "object",
         "required": [
           "browser",
           "created_at",
-          "expires_at"
+          "expires_at",
+          "network"
         ],
         "title": "WebAttemptOut"
       },
@@ -26667,7 +26679,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 200
+                "pattern": "^(?:(?:Chrome|Edge|Firefox|Safari)(?:, (?:Windows|macOS|Linux|Android|iOS))?|Windows|macOS|Linux|Android|iOS)$"
               },
               {
                 "type": "null"

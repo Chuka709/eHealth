@@ -56,7 +56,7 @@ async def test_another_account_never_sees_or_approves_an_attempt(
         approved = await conn.execute(
             bound_text("select web_login_approve(:q, gen_random_uuid())"), {"q": qr}
         )
-        assert approved.scalar_one() is False
+        assert approved.scalar_one() == "invalid"
 
 
 async def test_only_a_doctor_can_start_one(

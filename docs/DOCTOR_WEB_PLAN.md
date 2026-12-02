@@ -36,3 +36,4 @@
 
 ## Явц
 - **W1 ✅ (2026.12.02):** migration 0050 (`web_logins`, 4 definer функц, web сессийн 15 мин/8 цаг), `/auth/web/{start,poll,peek,approve}`, `/auth/login` web-гүй; web `/doctor/login` (QR), `/doctor`, proxy-д сесс сунгах (нэг удаагийн rotation); апп Тохиргоо → «Компьютерт нэвтрэх» (зөвхөн эмч, биометр); demo `demo_doctor` (demo_kidney урьсан). Нотолгоо: backend web login 6 + RLS 3, web e2e 10/10, mobile jest; security review (High 0, Medium 2 засагдсан). Утсан дээр QR дэлгэцийг шалгах үлдсэн.
+- **W1 хатуужуулалт (0051, автомат security review):** батлах нь зөвхөн 24+ цаг нэвтэрсэн утасны сессээс (шинэ утас → «24 цаг болоогүй»), хөтчийн нэр тогтсон жагсаалтаас, утсанд сүлжээний хаяг; proxy-ийн нэгтгэл тухайн хөтөчтэй холбогдсон.
