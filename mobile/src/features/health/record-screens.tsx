@@ -214,8 +214,10 @@ function EditorForm<T extends { id: string }, D>({
     );
   };
   const onDelete = () => {
-    // biome-ignore lint/style/noNonNullAssertion: shown only for a stored record
-    const id = item!.id;
+    // `item?.`: React Compiler reads a closure's dependencies while rendering, and a new record
+    // has no item (real phone 2026.12.02: "Cannot read property 'id' of undefined")
+    const id = item?.id;
+    if (id === undefined) return;
     if (ASK_BEFORE_DELETE.has(kind.key)) {
       Alert.alert(t("deleteAsk", { name }), t("deleteConfirm"), [
         { text: tc("cancel"), style: "cancel" },
