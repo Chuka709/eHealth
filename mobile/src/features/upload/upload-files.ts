@@ -11,6 +11,18 @@ import { Directory, File, Paths } from "expo-file-system";
  */
 export const uploadFolder = () => new Directory(Paths.cache, "upload-queue");
 
+/** What the server keeps of one upload (backend documents/files.py MAX_BYTES). */
+export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
+
+/** Bytes on the phone; unknown (0) when the file cannot be read - the server still checks. */
+export function fileSize(uri: string): number {
+  try {
+    return new File(uri).size ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
 export const EXTENSIONS: Record<string, string> = {
   "application/pdf": "pdf",
   "image/jpeg": "jpg",

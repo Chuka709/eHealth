@@ -2,7 +2,7 @@ import { fontSize, space } from "@labtrack/shared";
 import { useRouter } from "expo-router";
 import { useShareIntentContext } from "expo-share-intent";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Alert, StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { Text } from "@/components/app-text";
@@ -24,7 +24,7 @@ import {
 } from "@/features/upload/use-uploads";
 import { usePalette } from "@/theme/use-palette";
 
-type Problem = "full" | "pickFailed" | null;
+type Problem = "full" | "pickFailed" | "tooLarge" | null;
 
 /**
  * Adding a lab result (Phase 3.4; docs/08 "Хариу оруулах"): whose result first (the active
@@ -33,6 +33,7 @@ type Problem = "full" | "pickFailed" | null;
  */
 export default function UploadScreen() {
   const t = useTranslations("app.upload");
+  const tc = useTranslations("app.common");
   const router = useRouter();
   const { own } = useRecordProfile();
   const p = usePalette();
@@ -41,8 +42,23 @@ export default function UploadScreen() {
   const share = useShareIntentContext();
   const { picked: shared, notice: sharedNotice } = readShared(share.shareIntent.files);
 
+  // several pictures: the pages of one result, or results of their own? (UX audit #15)
+  const askPages = (n: number) =>
+    new Promise<boolean | null>((answer) =>
+      Alert.alert(
+        t("pagesTitle", { n }),
+        t("pagesBody"),
+        [
+          { text: tc("cancel"), style: "cancel", onPress: () => answer(null) },
+          { text: t("pagesSeparate"), onPress: () => answer(false) },
+          { text: t("pagesOne"), onPress: () => answer(true) },
+        ],
+        { cancelable: true, onDismiss: () => answer(null) },
+      ),
+    );
+
   const add =
-    (pick: () => Promise<Picked[]>, fromShare = false) =>
+    (pick: () => Promise<Picked[]>, how: "files" | "pages" | "ask" = "files", fromShare = false) =>
     async () => {
       if (!own || busy) return;
       setBusy(true);
@@ -50,9 +66,13 @@ export default function UploadScreen() {
       try {
         const files = await pick();
         if (files.length === 0) return; // cancelled
-        const outcome = await queueFiles(files, own.id, { shared: fromShare });
-        if (outcome === "full") {
-          setProblem("full");
+        // a scan's pages are one result; pictures, the user says
+        const asOne =
+          how === "pages" || (how === "ask" && files.length > 1 && (await askPages(files.length)));
+        if (asOne === null) return; // cancelled at the question
+        const outcome = await queueFiles(files, own.id, { shared: fromShare, asOne });
+        if (outcome === "full" || outcome === "tooLarge") {
+          setProblem(outcome);
           return;
         }
         router.replace("/results");
@@ -79,10 +99,14 @@ export default function UploadScreen() {
                 disabled={!own}
                 busy={busy}
                 onPress={() =>
-                  void add(async () => {
-                    share.resetShareIntent();
-                    return shared;
-                  }, true)()
+                  void add(
+                    async () => {
+                      share.resetShareIntent();
+                      return shared;
+                    },
+                    "files",
+                    true,
+                  )()
                 }
               />
             </>
@@ -116,14 +140,14 @@ export default function UploadScreen() {
             icon="camera-document"
             label={t("scan")}
             hint={t("scanHint")}
-            onPress={() => void add(scanPages)()}
+            onPress={() => void add(scanPages, "pages")()}
             testID="upload-scan"
           />
           <NavRow
             icon="image-multiple-outline"
             label={t("pictures")}
             hint={t("picturesHint")}
-            onPress={() => void add(pickPictures)()}
+            onPress={() => void add(pickPictures, "ask")()}
             testID="upload-pictures"
           />
           <NavRow

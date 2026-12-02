@@ -18,7 +18,7 @@ from structlog import get_logger
 from labtrack.api.errors import AppError
 from labtrack.core.envelope import EnvelopeError, field_aad
 from labtrack.db.sql import bound_text
-from labtrack.documents.files import FileRejectedError, check
+from labtrack.documents.files import FileRejectedError, check, combine_pages
 from labtrack.keys import decrypt_bytes, encrypt_bytes, get_key_provider
 from labtrack.records.repository import audit
 from labtrack.storage import ObjectStore, StorageError
@@ -88,20 +88,13 @@ async def upload(
     store: ObjectStore,
     patient_id: UUID,
     client_id: UUID,
-    data: bytes,
+    data: bytes | list[bytes],
 ) -> Uploaded:
+    """One file, or the pages of one scan (made into one PDF - UX audit #15)."""
     retried = await _one(db, _BY_CLIENT, {"p": patient_id, "c": client_id})
     if retried:
         return Uploaded(retried, created=False)
-    try:
-        # at most a few files are parsed at once: memory (images) and PDFium (one thread at
-        # a time, files.py) - security review 3.2
-        checked = await to_thread.run_sync(check, data, limiter=_checks())
-    except FileRejectedError as exc:
-        raise AppError(_STATUS.get(exc.code, 422), exc.code) from exc
-    same = await _one(db, _BY_HASH, {"p": patient_id, "h": checked.sha256})
-    if same:
-        return Uploaded(same, created=False)
+    # a full profile is told before any file is parsed (security review 3.5 #15 L2)
     count = (
         await db.execute(
             bound_text("select count(*) from documents where patient_id = :p"), {"p": patient_id}
@@ -109,6 +102,18 @@ async def upload(
     ).scalar_one()
     if count >= MAX_DOCUMENTS:
         raise AppError(409, "document.too_many")
+    try:
+        # at most a few files are parsed at once: memory (images) and PDFium (one thread at
+        # a time, files.py) - security review 3.2
+        if isinstance(data, list):
+            checked = await to_thread.run_sync(combine_pages, data, limiter=_checks())
+        else:
+            checked = await to_thread.run_sync(check, data, limiter=_checks())
+    except FileRejectedError as exc:
+        raise AppError(_STATUS.get(exc.code, 422), exc.code) from exc
+    same = await _one(db, _BY_HASH, {"p": patient_id, "h": checked.sha256})
+    if same:
+        return Uploaded(same, created=False)
     document_id = uuid4()
     key = storage_key(patient_id, document_id)
     sealed = await encrypt_bytes(get_key_provider(), checked.data, _aad(document_id))

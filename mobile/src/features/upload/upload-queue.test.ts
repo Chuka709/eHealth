@@ -246,3 +246,66 @@ test("a shared path inside this app's private data is refused (commit security r
   expect(isForeignFile("file:///data/data/pkg/files/mmkv/lt.local")).toBe(false); // an alias
   expect(isForeignFile("file:///storage/../data/user/0/pkg/files/x")).toBe(false);
 });
+
+// --- the pages of one scan (UX audit #15) ------------------------------------------------------
+
+async function queuePages(n: number, pages: number) {
+  const sources = Array.from({ length: pages }, (_, i) => {
+    const uri = `file:///data/user/0/pkg/cache/scan-${n}-${i}.jpg`;
+    mockFiles.add(uri);
+    return { uri, mime: "image/jpeg" };
+  });
+  return enqueueUpload(sources, P, id(n), currentEpoch());
+}
+
+test("a scan's pages wait as one upload, are sent together and leave nothing behind", async () => {
+  expect(await queuePages(5, 3)).toBe("queued");
+  const [waiting] = await pendingUploads();
+  const folder = "file:///data/user/0/pkg/cache/upload-queue";
+  expect(waiting.pages).toEqual([1, 2, 3].map((p) => `${folder}/${id(5)}-${p}.jpg`));
+  expect(waiting.uri).toBe(waiting.pages?.[0]);
+  for (const page of waiting.pages ?? []) expect(mockFiles.has(page)).toBe(true);
+  const send = jest.fn<ReturnType<SendUpload>, Parameters<SendUpload>>(async () => answer(201));
+  expect(await flushUploads(send)).toBe(1);
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(send.mock.calls[0][0].pages).toHaveLength(3);
+  for (const page of waiting.pages ?? []) expect(mockFiles.has(page)).toBe(false);
+});
+
+test("a page the system removed is reported; the rest of the scan is not sent alone", async () => {
+  await queuePages(6, 2);
+  const [waiting] = await pendingUploads();
+  mockFiles.delete(waiting.pages?.[1] ?? "");
+  const send = jest.fn<ReturnType<SendUpload>, Parameters<SendUpload>>(async () => answer(201));
+  expect(await flushUploads(send)).toBe(0);
+  expect(send).not.toHaveBeenCalled();
+  const [failed] = await failedUploads();
+  expect(failed).toEqual(expect.objectContaining({ id: id(6), code: "file_missing" }));
+  expect(failed).not.toHaveProperty("pages");
+  expect(mockFiles.has(waiting.pages?.[0] ?? "")).toBe(false);
+});
+
+test("a scan copied only in part leaves no page behind", async () => {
+  const first = "file:///data/user/0/pkg/cache/scan-7-0.jpg";
+  mockFiles.add(first); // the second page's source is already gone
+  await expect(
+    enqueueUpload(
+      [
+        { uri: first, mime: "image/jpeg" },
+        { uri: "file:///data/user/0/pkg/cache/scan-7-1.jpg", mime: "image/jpeg" },
+      ],
+      P,
+      id(7),
+      currentEpoch(),
+    ),
+  ).rejects.toThrow();
+  expect(await pendingUploads()).toEqual([]);
+  expect([...mockFiles].filter((f) => f.includes(id(7)))).toEqual([]);
+});
+
+test("tidying keeps every page of a waiting scan", async () => {
+  await queuePages(8, 2);
+  await tidyUploadFolder();
+  const [waiting] = await pendingUploads();
+  for (const page of waiting.pages ?? []) expect(mockFiles.has(page)).toBe(true);
+});

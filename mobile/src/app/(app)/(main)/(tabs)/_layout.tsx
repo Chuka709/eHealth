@@ -26,6 +26,32 @@ function HeaderTitle({ children, color }: { children: string; color: string }) {
   );
 }
 
+const TAB_COUNT = 5;
+
+/**
+ * A tab's label, scaled to at most 1.3x like the header title: at 200% text the labels were cut
+ * («Хандл…», «Профа…» - UX audit). Screen readers hear what the navigator would say for a plain
+ * label ("<label>, tab, n of 5").
+ */
+function tabLabel(label: string, index: number) {
+  return {
+    tabBarLabel: ({ color }: { color: ColorValue }) => (
+      <Text
+        numberOfLines={1}
+        maxFontSizeMultiplier={1.3}
+        // a long label («Хандлага», «Тохиргоо») was still cut at 1.3x on a narrow phone (real
+        // phone 2026.12.02): it shrinks to fit rather than end in "…"
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}
+        style={[styles.tabLabel, { color }]}
+      >
+        {label}
+      </Text>
+    ),
+    tabBarAccessibilityLabel: `${label}, tab, ${index} of ${TAB_COUNT}`,
+  };
+}
+
 function TabIcon({ name, color }: { name: IconName; color: ColorValue }) {
   const p = usePalette();
   // the navigator passes the tint as a string; anything else falls back to the muted tint
@@ -56,7 +82,7 @@ export default function TabsLayout() {
         name="home"
         options={{
           title: t("name"),
-          tabBarLabel: t("tabs.home"),
+          ...tabLabel(t("tabs.home"), 1),
           // one tap from the app's first screen (docs/08, H17)
           headerRight: () => (
             <View style={styles.headerButtons}>
@@ -71,7 +97,7 @@ export default function TabsLayout() {
         name="trends"
         options={{
           title: t("trends.title"),
-          tabBarLabel: t("tabs.trends"),
+          ...tabLabel(t("tabs.trends"), 2),
           tabBarIcon: ({ color }) => <TabIcon name="chart-line" color={color} />,
         }}
       />
@@ -79,7 +105,7 @@ export default function TabsLayout() {
         name="meds"
         options={{
           title: t("meds.title"),
-          tabBarLabel: t("tabs.meds"),
+          ...tabLabel(t("tabs.meds"), 3),
           tabBarIcon: ({ color }) => <TabIcon name="pill" color={color} />,
         }}
       />
@@ -87,7 +113,7 @@ export default function TabsLayout() {
         name="profile"
         options={{
           title: t("health.title"),
-          tabBarLabel: t("tabs.profile"),
+          ...tabLabel(t("tabs.profile"), 4),
           tabBarIcon: ({ color }) => <TabIcon name="heart-pulse" color={color} />,
         }}
       />
@@ -95,7 +121,7 @@ export default function TabsLayout() {
         name="settings"
         options={{
           title: t("settings.title"),
-          tabBarLabel: t("tabs.settings"),
+          ...tabLabel(t("tabs.settings"), 5),
           tabBarIcon: ({ color }) => <TabIcon name="cog-outline" color={color} />,
         }}
       />
@@ -105,4 +131,6 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   headerButtons: { flexDirection: "row", alignItems: "center", gap: space.md },
+  // the navigator's own label size (10-12 pt), so a label never crowds its icon
+  tabLabel: { fontSize: fontSize.caption, fontWeight: "500" },
 });

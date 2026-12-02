@@ -7,6 +7,10 @@
 - Images (JPEG, PNG, WebP, HEIC): decoded with a pixel cap (decompression bombs), turned
   upright from EXIF, and re-encoded without any metadata (EXIF carries GPS and the phone).
   HEIC becomes JPEG so every later step reads one of a few formats.
+- The pages of one scan (UX audit #15, real phone 2026.11.27): images only, each checked as
+  above, made into one PDF here - one result, one document. Encoded once (JPEG 90, as a single
+  image), the long side at most A4 at 300 dpi, at most MAX_SCAN_PAGES (memory: every page is
+  decoded before the PDF is written).
 Errors carry a code only - never a value from the file (CLAUDE.md rule 3).
 """
 
@@ -28,6 +32,9 @@ register_heif_opener()
 MAX_BYTES: Final = 20 * 1024 * 1024
 MAX_PAGES: Final = 20
 MAX_PIXELS: Final = 30_000_000  # a 12 MP phone photo is ~12M; a bomb is far beyond
+MAX_SCAN_PAGES: Final = 10
+_PAGE_LONG_SIDE: Final = 3508  # A4 at 300 dpi: small print stays legible
+_SCAN_PIXELS: Final = 3 * MAX_PIXELS  # all of a scan's pages: ten 9 MP phone pages fit
 TEXT_CHARS: Final = 20  # a few characters on a page: a text layer, not a scan
 _IMAGE_FORMATS: Final = {
     "image/jpeg": "JPEG",
@@ -85,6 +92,117 @@ def check(data: bytes) -> CheckedFile:
         cleaned, mime = _clean_image(data, _IMAGE_FORMATS[sniffed])
         return CheckedFile(cleaned, mime, digest, 1, None)
     raise FileRejectedError("document.unsupported_type")
+
+
+def combine_pages(pages: list[bytes]) -> CheckedFile:
+    """The pages of one scan as one PDF. The same pages again (a retry) give the same hash:
+    it is taken over the pages, not the PDF (which carries its creation time)."""
+    if not pages or any(not page for page in pages):
+        raise FileRejectedError("document.empty")
+    if len(pages) > MAX_SCAN_PAGES:
+        raise FileRejectedError("document.too_many_pages")
+    if sum(len(page) for page in pages) > MAX_BYTES:
+        raise FileRejectedError("document.too_large")
+    import magic  # noqa: PLC0415 - see check()
+
+    digest = hashlib.sha256(b"pages:")
+    # one page decoded at a time: each becomes its JPEG bytes before the next is read
+    encoded: list[tuple[bytes, int, int]] = []
+    size = 0
+    pixels = _SCAN_PIXELS  # all pages together (CPU per request - security review L2)
+    for page in pages:
+        fmt = _IMAGE_FORMATS.get(magic.from_buffer(page[:8192], mime=True))
+        if fmt is None:  # a scan is pictures: a PDF among them is not one of its pages
+            raise FileRejectedError("document.unsupported_type")
+        image, used = _page(page, fmt, pixels)
+        pixels -= used
+        out = io.BytesIO()
+        _bare(image).save(out, format="JPEG", quality=90, optimize=True)
+        image.close()
+        jpeg = out.getvalue()
+        size += len(jpeg)
+        if size > MAX_BYTES:  # stop as soon as the PDF could not be kept (review L1)
+            raise FileRejectedError("document.too_large")
+        encoded.append((jpeg, *_size(jpeg)))
+        digest.update(hashlib.sha256(page).digest())
+    data = _jpeg_pdf(encoded)
+    if len(data) > MAX_BYTES:
+        raise FileRejectedError("document.too_large")
+    count, text = _check_pdf(data)  # made here, still checked as any PDF
+    return CheckedFile(data, "application/pdf", digest.hexdigest(), count, text)
+
+
+def _jpeg_pdf(pages: list[tuple[bytes, int, int]]) -> bytes:
+    """A plain PDF of JPEG pages, embedded as they are (DCTDecode: no second encoding), each
+    page sized to its image at 300 dpi. Nothing else in it: no metadata, scripts or links."""
+    objects: list[bytes] = [b"", b""]  # 1: catalog, 2: page tree (filled in below)
+    kids: list[int] = []
+    for jpeg, width, height in pages:
+        w_pt, h_pt = width * 72 / 300, height * 72 / 300
+        image_no = len(objects) + 1
+        objects.append(
+            b"<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB"
+            b" /BitsPerComponent 8 /Filter /DCTDecode /Length %d >>\nstream\n%s\nendstream"
+            % (width, height, len(jpeg), jpeg)
+        )
+        draw = b"q %.2f 0 0 %.2f 0 0 cm /Im0 Do Q" % (w_pt, h_pt)
+        content_no = len(objects) + 1
+        objects.append(b"<< /Length %d >>\nstream\n%s\nendstream" % (len(draw), draw))
+        kids.append(len(objects) + 1)
+        objects.append(
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.2f %.2f] /Contents %d 0 R"
+            b" /Resources << /XObject << /Im0 %d 0 R >> >> >>" % (w_pt, h_pt, content_no, image_no)
+        )
+    objects[0] = b"<< /Type /Catalog /Pages 2 0 R >>"
+    objects[1] = b"<< /Type /Pages /Kids [%s] /Count %d >>" % (
+        b" ".join(b"%d 0 R" % k for k in kids),
+        len(kids),
+    )
+    out = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
+    offsets = []
+    for number, body in enumerate(objects, start=1):
+        offsets.append(len(out))
+        out += b"%d 0 obj\n%s\nendobj\n" % (number, body)
+    xref = len(out)
+    out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1)
+    out += b"".join(b"%010d 00000 n \n" % offset for offset in offsets)
+    out += b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (
+        len(objects) + 1,
+        xref,
+    )
+    return bytes(out)
+
+
+def _bare(image: Image.Image) -> Image.Image:
+    """Nothing but the pixels: Pillow writes a JPEG's comment (COM) and other `info` back out
+    from the decoded image - a scanning app's name, any text (security review M1)."""
+    image.info.clear()
+    return image
+
+
+def _size(jpeg: bytes) -> tuple[int, int]:
+    with Image.open(io.BytesIO(jpeg), formats=["JPEG"]) as written:
+        return written.size
+
+
+def _page(data: bytes, fmt: str, budget: int) -> tuple[Image.Image, int]:
+    """One scanned page: decoded under the pixel caps (its own, and what is left of the
+    scan's), upright, RGB, no metadata kept. Returns the pixels it used."""
+    try:
+        opened = Image.open(io.BytesIO(data), formats=[fmt])
+    except Image.DecompressionBombError as exc:
+        raise FileRejectedError("document.too_large") from exc
+    except (OSError, ValueError, SyntaxError) as exc:
+        raise FileRejectedError("document.unreadable") from exc
+    with opened:
+        ImageFile.LOAD_TRUNCATED_IMAGES = False
+        width, height = opened.size
+        if width * height > min(MAX_PIXELS, budget):  # before any pixel is decoded
+            raise FileRejectedError("document.too_large")
+        page = _decode(opened).convert("RGB")
+    if max(page.size) > _PAGE_LONG_SIDE:
+        page.thumbnail((_PAGE_LONG_SIDE, _PAGE_LONG_SIDE), Image.Resampling.LANCZOS)
+    return page, width * height
 
 
 _ACTION_TYPES: Final = frozenset(
@@ -271,7 +389,7 @@ def _clean_image(data: bytes, fmt: str) -> tuple[bytes, str]:
         clean.paste(source)
         clean.save(out, format="PNG", optimize=True)
         return out.getvalue(), "image/png"
-    upright.convert("RGB").save(out, format="JPEG", quality=90, optimize=True)  # no EXIF kept
+    _bare(upright.convert("RGB")).save(out, format="JPEG", quality=90, optimize=True)
     return out.getvalue(), "image/jpeg"
 
 

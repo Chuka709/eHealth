@@ -18,7 +18,7 @@ from labtrack.api.errors import AppError, ErrorBody
 from labtrack.api.ratelimit import per_user
 from labtrack.config import get_settings
 from labtrack.documents import reports, review, service
-from labtrack.documents.files import MAX_BYTES
+from labtrack.documents.files import MAX_BYTES, MAX_SCAN_PAGES
 from labtrack.storage import ObjectStore, get_store
 
 router = APIRouter(prefix="/patients/{patient_id}/documents", tags=["documents"])
@@ -153,13 +153,30 @@ async def upload_document(  # noqa: PLR0917 - FastAPI parameters
     claims: Claims,
     store: Store,
     response: Response,
-    file: Annotated[UploadFile, File()],
     client_id: Annotated[UUID, Form()],
+    file: Annotated[UploadFile | None, File()] = None,
+    # the pages of one scan, in order: one document (a PDF made on the server - UX audit #15)
+    page: Annotated[list[UploadFile] | None, File()] = None,
 ) -> DocumentOut:
+    if (file is None) == (not page):
+        raise AppError(422, "validation")  # one file, or pages - never both, never neither
+    if page and len(page) > MAX_SCAN_PAGES:  # before any part is read (security review L3)
+        raise AppError(422, "document.too_many_pages")
     # the body was already received (Caddy and the middleware in main.py cap its size);
     # still read at most one byte past the limit
-    data = await file.read(MAX_BYTES + 1)
-    if len(data) > MAX_BYTES:
+    data: bytes | list[bytes]
+    if file is not None:
+        data = await file.read(MAX_BYTES + 1)
+        size = len(data)
+    else:
+        data = []
+        size = 0
+        for part in page or []:
+            data.append(await part.read(MAX_BYTES + 1 - size))
+            size += len(data[-1])
+            if size > MAX_BYTES:
+                break
+    if size > MAX_BYTES:
         raise AppError(413, "document.too_large")
     uploaded = await service.upload(db, store, patient_id, client_id, data)
     if not uploaded.created:

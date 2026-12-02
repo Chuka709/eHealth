@@ -19,12 +19,23 @@ import { copyIn, fileExists, removeFile, removeStrays } from "./upload-files";
 export type PendingUpload = {
   id: string; // client_id
   patientId: string;
-  uri: string; // the private copy
+  uri: string; // the private copy (a scan's first page)
+  /**
+   * The private copies of one scan's pages, in order (UX audit #15): sent together, made into
+   * one PDF by the server. Absent for a single file.
+   */
+  pages?: string[];
   mime: string;
   createdAt: number;
 };
 
-export type FailedUpload = Omit<PendingUpload, "uri"> & { status: number; code: string | null };
+export type FailedUpload = Omit<PendingUpload, "uri" | "pages"> & {
+  status: number;
+  code: string | null;
+};
+
+/** Every file an upload keeps on the phone. */
+export const filesOf = (upload: PendingUpload): string[] => upload.pages ?? [upload.uri];
 
 const PENDING = "uploads.pending.v1";
 const FAILED = "uploads.failed.v1";
@@ -70,8 +81,11 @@ function withFolderLock<T>(work: () => Promise<T>): Promise<T> {
   return next;
 }
 
+type Source = { uri: string; mime: string };
+
+/** One file, or the pages of one scan (one upload, one document). */
 export function enqueueUpload(
-  file: { uri: string; mime: string },
+  file: Source | readonly Source[],
   patientId: string,
   id: string,
   epoch: number,
@@ -80,27 +94,46 @@ export function enqueueUpload(
 }
 
 async function addToQueue(
-  file: { uri: string; mime: string },
+  file: Source | readonly Source[],
   patientId: string,
   id: string,
   epoch: number,
 ): Promise<"queued" | "full"> {
+  const sources = "uri" in file ? [file] : [...file];
+  if (sources.length === 0) throw new Error("nothing to queue");
   const store = await localStore();
   if (!sessionIs(epoch)) throw new Error("session changed");
   if (read<PendingUpload>(store.getString(PENDING)).length >= MAX_PENDING_UPLOADS) return "full";
-  const uri = await copyIn(file.uri, id, file.mime);
+  const copies: string[] = [];
+  try {
+    for (const [n, source] of sources.entries()) {
+      // a page's copy is named by the upload and its place: `<id>-1.jpg`, `<id>-2.jpg`
+      const name = sources.length === 1 ? id : `${id}-${n + 1}`;
+      copies.push(await copyIn(source.uri, name, source.mime));
+    }
+  } catch (error) {
+    for (const copy of copies) removeFile(copy); // no part of a scan is kept half-copied
+    throw error;
+  }
   if (!sessionIs(epoch)) {
-    removeFile(uri);
+    for (const copy of copies) removeFile(copy);
     throw new Error("session changed");
   }
   // read again after the copy: a send running meanwhile may have removed entries (sent or
   // refused); writing the list read before would bring them back (security review 8.5 M1)
   const pending = read<PendingUpload>(store.getString(PENDING));
   if (pending.length >= MAX_PENDING_UPLOADS) {
-    removeFile(uri);
+    for (const copy of copies) removeFile(copy);
     return "full";
   }
-  pending.push({ id, patientId, uri, mime: file.mime, createdAt: Date.now() });
+  pending.push({
+    id,
+    patientId,
+    uri: copies[0],
+    ...(copies.length > 1 ? { pages: copies } : {}),
+    mime: sources[0].mime,
+    createdAt: Date.now(),
+  });
   store.set(PENDING, JSON.stringify(pending));
   return "queued";
 }
@@ -147,7 +180,7 @@ async function run(send: SendUpload, epoch: number): Promise<number> {
     if (!sessionIs(epoch)) return sent;
     const [next] = read<PendingUpload>(store.getString(PENDING));
     if (!next) return sent;
-    if (!fileExists(next.uri)) {
+    if (!filesOf(next).every(fileExists)) {
       // the system cleared the cache before it was sent: said, never sent empty (review M1)
       move(store, next, 0, "file_missing");
       continue;
@@ -174,12 +207,12 @@ type Store = Awaited<ReturnType<typeof localStore>>;
 function drop(store: Store, upload: PendingUpload): void {
   const rest = read<PendingUpload>(store.getString(PENDING)).filter((p) => p.id !== upload.id);
   store.set(PENDING, JSON.stringify(rest));
-  removeFile(upload.uri);
+  for (const file of filesOf(upload)) removeFile(file);
 }
 
 /** Refused (or its file gone): kept with why, without the file. */
 function move(store: Store, upload: PendingUpload, status: number, code: string | null): void {
-  const { uri: _uri, ...kept } = upload;
+  const { uri: _uri, pages: _pages, ...kept } = upload;
   const failed = read<FailedUpload>(store.getString(FAILED));
   failed.push({ ...kept, status, code });
   store.set(FAILED, JSON.stringify(failed));
@@ -189,7 +222,7 @@ function move(store: Store, upload: PendingUpload, status: number, code: string 
 /** Files nothing waits for any more are removed (review M2); run before each flush. */
 export function tidyUploadFolder(): Promise<void> {
   return withFolderLock(async () => {
-    const keep = new Set((await pendingUploads()).map((u) => u.uri));
+    const keep = new Set((await pendingUploads()).flatMap(filesOf));
     removeStrays(keep);
   });
 }

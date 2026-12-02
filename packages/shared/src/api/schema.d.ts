@@ -2509,13 +2509,15 @@ export interface components {
         };
         /** Body_upload_document_api_v1_patients__patient_id__documents_post */
         Body_upload_document_api_v1_patients__patient_id__documents_post: {
-            /** File */
-            file: string;
             /**
              * Client Id
              * Format: uuid
              */
             client_id: string;
+            /** File */
+            file?: string | null;
+            /** Page */
+            page?: string[] | null;
         };
         /** CancelDeletionRequest */
         CancelDeletionRequest: {

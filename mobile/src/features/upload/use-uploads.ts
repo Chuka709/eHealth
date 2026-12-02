@@ -10,7 +10,13 @@ import { apiBaseUrl } from "@/lib/api-base";
 import { queryClient } from "@/lib/query-client";
 import { newClientId } from "@/lib/random";
 
-import { EXTENSIONS, removeSharedCopy, removeSourceCopy } from "./upload-files";
+import {
+  EXTENSIONS,
+  fileSize,
+  MAX_UPLOAD_BYTES,
+  removeSharedCopy,
+  removeSourceCopy,
+} from "./upload-files";
 import {
   enqueueUpload,
   failedUploads,
@@ -60,17 +66,29 @@ export async function pickPdf(): Promise<Picked[]> {
   return result.assets.map((a) => ({ uri: a.uri, mime: a.mimeType ?? "application/pdf" }));
 }
 
-/** Each file becomes its own document; ids are made here so a retry is the same upload. */
+/**
+ * Each file becomes its own document - or, `asOne`, the files are the pages of one result and
+ * become one document (a scan; pictures the user says belong together - UX audit #15). Ids are
+ * made here so a retry is the same upload.
+ */
 export async function queueFiles(
   files: readonly Picked[],
   patientId: string,
-  { shared = false }: { shared?: boolean } = {},
-): Promise<"queued" | "full"> {
+  { shared = false, asOne = false }: { shared?: boolean; asOne?: boolean } = {},
+): Promise<"queued" | "full" | "tooLarge"> {
   const epoch = currentEpoch();
   try {
-    for (const file of files) {
-      const outcome = await enqueueUpload(file, patientId, newClientId(), epoch);
+    if (asOne && files.length > 1) {
+      // more than the server keeps as one document: said now, not after a refused send that
+      // would leave nothing to retry (security review #15 L5)
+      if (files.reduce((sum, f) => sum + fileSize(f.uri), 0) > MAX_UPLOAD_BYTES) return "tooLarge";
+      const outcome = await enqueueUpload(files, patientId, newClientId(), epoch);
       if (outcome === "full") return "full";
+    } else {
+      for (const file of files) {
+        const outcome = await enqueueUpload(file, patientId, newClientId(), epoch);
+        if (outcome === "full") return "full";
+      }
     }
   } finally {
     // the scanner's or picker's own copies: ours are enough, and a full queue or a failed copy
@@ -88,7 +106,14 @@ export function sendUpload(upload: PendingUpload): Promise<Response> {
   body.append("client_id", upload.id);
   // the file itself (expo-file-system's File is a Blob): SDK 58's fetch refuses the old
   // { uri, name, type } part ("Unsupported FormDataPart implementation", found on the emulator)
-  body.append("file", new File(upload.uri), `upload.${EXTENSIONS[upload.mime] ?? "bin"}`);
+  if (upload.pages) {
+    // one scan: its pages in order, one document (the server makes the PDF)
+    for (const [n, page] of upload.pages.entries()) {
+      body.append("page", new File(page), `page-${n + 1}.${EXTENSIONS[upload.mime] ?? "bin"}`);
+    }
+  } else {
+    body.append("file", new File(upload.uri), `upload.${EXTENSIONS[upload.mime] ?? "bin"}`);
+  }
   return authFetch(`${apiBaseUrl}/api/v1/patients/${upload.patientId}/documents`, {
     method: "POST",
     body,

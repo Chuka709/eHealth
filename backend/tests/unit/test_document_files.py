@@ -7,7 +7,14 @@ import pypdfium2 as pdfium
 import pytest
 from PIL import Image
 
-from labtrack.documents.files import MAX_BYTES, MAX_PAGES, FileRejectedError, check
+from labtrack.documents.files import (
+    MAX_BYTES,
+    MAX_PAGES,
+    MAX_SCAN_PAGES,
+    FileRejectedError,
+    check,
+    combine_pages,
+)
 
 
 def _pdf(pages: int = 1) -> bytes:
@@ -235,3 +242,92 @@ def test_local_links_and_portfolios_are_refused(extra: str) -> None:
     with pytest.raises(FileRejectedError) as err:
         check(_catalog_pdf(extra))
     assert err.value.code == "document.pdf_unsafe"
+
+
+# --- the pages of one scan (UX audit #15) ------------------------------------------------------
+
+
+def _scan_page(width: int = 1240, height: int = 1754, colour: str = "white") -> bytes:
+    out = io.BytesIO()
+    Image.new("RGB", (width, height), colour).save(out, format="JPEG", quality=85)
+    return out.getvalue()
+
+
+def test_the_pages_of_a_scan_become_one_pdf_in_order() -> None:
+    pages = [_scan_page(colour="white"), _scan_page(colour="gray"), _jpeg_with_location()]
+    checked = combine_pages(pages)
+    assert (checked.mime_type, checked.page_count, checked.has_text_layer) == (
+        "application/pdf",
+        3,
+        False,
+    )
+    pdf = pdfium.PdfDocument(checked.data)
+    try:
+        sizes = [pdf[i].get_size() for i in range(len(pdf))]
+        # 1240 x 1754 px at 300 dpi is about A4 (297.6 x 421 pt); the third, turned upright
+        assert [round(w) for w, _ in sizes[:2]] == [298, 298]
+        assert sizes[2][0] < sizes[2][1]
+    finally:
+        pdf.close()
+    # nothing from the phone travels: the EXIF of the third page is gone
+    assert b"PhoneMaker" not in checked.data
+    assert b"Exif" not in checked.data
+
+
+def test_the_same_pages_again_are_the_same_document() -> None:
+    pages = [_scan_page(), _scan_page(colour="gray")]
+    assert combine_pages(pages).sha256 == combine_pages(list(pages)).sha256
+    assert combine_pages(pages).sha256 != combine_pages(pages[::-1]).sha256
+    assert combine_pages(pages).sha256 != check(pages[0]).sha256
+
+
+def test_a_huge_page_is_made_smaller_and_still_legible() -> None:
+    checked = combine_pages([_scan_page(4000, 6000)])
+    pdf = pdfium.PdfDocument(checked.data)
+    try:
+        _width, height = pdf[0].get_size()
+    finally:
+        pdf.close()
+    assert round(height * 300 / 72) == 3508  # the long side at A4, 300 dpi
+
+
+@pytest.mark.parametrize(
+    ("pages", "code"),
+    [
+        ([], "document.empty"),
+        ([b""], "document.empty"),
+        ([b"%PDF-1.4 not an image"], "document.unsupported_type"),
+        ([_scan_page()] * (MAX_SCAN_PAGES + 1), "document.too_many_pages"),
+        ([_truncated_png()], "document.unreadable"),
+    ],
+)
+def test_odd_pages_are_refused_with_a_code(pages: list[bytes], code: str) -> None:
+    with pytest.raises(FileRejectedError) as refused:
+        combine_pages(pages)
+    assert refused.value.code == code
+
+
+def test_a_pdf_is_never_one_of_a_scans_pages() -> None:
+    with pytest.raises(FileRejectedError) as refused:
+        combine_pages([_scan_page(), _pdf(1)])
+    assert refused.value.code == "document.unsupported_type"
+
+
+def _jpeg_with_comment() -> bytes:
+    out = io.BytesIO()
+    Image.new("RGB", (60, 80), "white").save(out, format="JPEG", comment=b"PATIENT NAME 1960")
+    return out.getvalue()
+
+
+def test_a_jpeg_comment_never_travels_in_a_photo_or_a_scan() -> None:
+    # Pillow writes a decoded JPEG's COM segment back out (security review #15 M1)
+    assert b"PATIENT NAME" not in check(_jpeg_with_comment()).data
+    assert b"PATIENT NAME" not in combine_pages([_jpeg_with_comment(), _scan_page()]).data
+
+
+def test_all_of_a_scans_pages_share_one_pixel_budget() -> None:
+    # each page under its own cap, together over the scan's: refused before decoding them all
+    big = _scan_page(5000, 5000)  # 25 MP, under MAX_PIXELS
+    with pytest.raises(FileRejectedError) as refused:
+        combine_pages([big, big, big, big])
+    assert refused.value.code == "document.too_large"

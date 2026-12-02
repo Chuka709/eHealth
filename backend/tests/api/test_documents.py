@@ -7,6 +7,7 @@ from uuid import uuid4
 import pypdfium2 as pdfium
 import pytest
 from httpx import AsyncClient
+from PIL import Image
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from labtrack.db.sql import bound_text
@@ -222,3 +223,63 @@ async def test_a_rejected_or_failed_file_is_never_handed_out(
     await _scanned(owner_engine, doc["id"], status)
     r = await client.get(f"{base}/documents/{doc['id']}/file", headers=h)
     assert (r.status_code, r.json()["code"]) == (409, "document.not_available")
+
+
+def _jpeg(colour: str) -> bytes:
+    out = io.BytesIO()
+    Image.new("RGB", (600, 848), colour).save(out, format="JPEG")
+    return out.getvalue()
+
+
+async def test_the_pages_of_one_scan_are_one_document(
+    client: AsyncClient, owner_engine: AsyncEngine
+) -> None:
+    """UX audit #15 (real phone 2026.11.27): two pages of one result were two documents."""
+    _, h, base = await _profile(client, owner_engine)
+    client_id = str(uuid4())
+    pages = [
+        ("page", ("1.jpg", _jpeg("white"), "image/jpeg")),
+        ("page", ("2.jpg", _jpeg("gray"), "image/jpeg")),
+    ]
+    first = await client.post(
+        f"{base}/documents", headers=h, files=pages, data={"client_id": client_id}
+    )
+    assert first.status_code == 201, first.text
+    doc = first.json()
+    assert (doc["mime_type"], doc["page_count"]) == ("application/pdf", 2)
+    # the queue's retry is the same document
+    retry = await client.post(
+        f"{base}/documents", headers=h, files=pages, data={"client_id": str(uuid4())}
+    )
+    assert (retry.status_code, retry.json()["id"]) == (200, doc["id"])
+    await _scanned(owner_engine, doc["id"])
+    file = await client.get(f"{base}/documents/{doc['id']}/file", headers=h)
+    assert file.headers["content-type"] == "application/pdf"
+    assert file.content.startswith(b"%PDF-")
+
+
+async def test_one_file_or_pages_never_both_never_neither(
+    client: AsyncClient, owner_engine: AsyncEngine
+) -> None:
+    _, h, base = await _profile(client, owner_engine)
+    both = await client.post(
+        f"{base}/documents",
+        headers=h,
+        files=[
+            ("file", ("a.pdf", _pdf(1), "application/pdf")),
+            ("page", ("1.jpg", _jpeg("white"), "image/jpeg")),
+        ],
+        data={"client_id": str(uuid4())},
+    )
+    neither = await client.post(f"{base}/documents", headers=h, data={"client_id": str(uuid4())})
+    assert (both.status_code, neither.status_code) == (422, 422)
+    a_pdf_page = await client.post(
+        f"{base}/documents",
+        headers=h,
+        files=[("page", ("a.pdf", _pdf(1), "application/pdf"))],
+        data={"client_id": str(uuid4())},
+    )
+    assert (a_pdf_page.status_code, a_pdf_page.json()["code"]) == (
+        415,
+        "document.unsupported_type",
+    )

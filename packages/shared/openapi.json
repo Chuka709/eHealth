@@ -16032,20 +16032,41 @@
       },
       "Body_upload_document_api_v1_patients__patient_id__documents_post": {
         "properties": {
-          "file": {
-            "type": "string",
-            "contentMediaType": "application/octet-stream",
-            "title": "File"
-          },
           "client_id": {
             "type": "string",
             "format": "uuid",
             "title": "Client Id"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "type": "string",
+                "contentMediaType": "application/octet-stream"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "contentMediaType": "application/octet-stream"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
           }
         },
         "type": "object",
         "required": [
-          "file",
           "client_id"
         ],
         "title": "Body_upload_document_api_v1_patients__patient_id__documents_post"
