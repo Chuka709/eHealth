@@ -18,7 +18,7 @@ import { usePalette } from "@/theme/use-palette";
 import { CRITICAL_FLAGS, FLAGS, flagToken } from "./flag";
 
 import { localDay, localMoment } from "./moments";
-import { useReviewActions } from "./use-review";
+import { deleteDraftRowWithUndo, useReviewActions } from "./use-review";
 
 /**
  * One lab report under review (docs/06 §4, docs/08 "Хянах"; Phase 5.5). What the app shows is
@@ -32,6 +32,19 @@ import { useReviewActions } from "./use-review";
 // on every row, but about the report: shown once, above the rows
 const REPORT_ISSUES = new Set(["name_mismatch", "name_missing", "date_old", "date_inconsistent"]);
 const DATE_TO_PICK = new Set(["date_missing", "date_ambiguous", "date_future"]);
+
+/**
+ * What the server asks a critical acknowledgement for before a row goes (review.py: a critical
+ * flag or issue, even one already accepted): such a row keeps its warning instead of «Буцаах»
+ * (medical review #13 M1). A row read as critical and since edited carries `critical_edited`.
+ */
+export function needsDeleteWarning(row: LabResult): boolean {
+  return (
+    CRITICAL_FLAGS.has(row.flag) ||
+    row.issues.includes("possible_critical") ||
+    row.issues.includes("critical_edited")
+  );
+}
 
 export function isCritical(row: LabResult): boolean {
   return (
@@ -250,14 +263,20 @@ export function ReportReview({
               })
             }
             onDelete={() => {
-              const critical = isCritical(row);
-              Alert.alert(t("deleteRow"), critical ? t("deleteCritical") : t("deleteConfirm"), [
+              const critical = needsDeleteWarning(row);
+              // a row with no critical value: «Буцаах» instead of a modal (UX audit #13);
+              // a critical one keeps its warning before it goes (H-critical, rule 4)
+              if (!critical) {
+                deleteDraftRowWithUndo(patientId as string, report.id, row.id);
+                return;
+              }
+              Alert.alert(t("deleteRow"), t("deleteCritical"), [
                 { text: t("cancel"), style: "cancel" },
                 {
                   text: t("deleteRow"),
                   style: "destructive",
                   onPress: () =>
-                    actions.deleteResult.mutate({ resultId: row.id, criticalSeen: critical }),
+                    actions.deleteResult.mutate({ resultId: row.id, criticalSeen: true }),
                 },
               ]);
             }}

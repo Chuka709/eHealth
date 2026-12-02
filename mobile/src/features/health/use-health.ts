@@ -12,6 +12,7 @@ import { sendQueued } from "@/features/offline/use-local-data";
 import { api } from "@/lib/api";
 import { queryClient } from "@/lib/query-client";
 import { newClientId } from "@/lib/random";
+import { deleteWithUndo, hideFromCache } from "@/lib/undo";
 import { apiError, isNetworkError } from "@/lib/use-error-text";
 
 type S = components["schemas"];
@@ -204,6 +205,28 @@ export function useSaveRecord<TOut, TFields>(kind: Kind<TOut, TFields>, patientI
   });
 }
 
+/**
+ * Deletes a record with «Буцаах» (UX audit #13): gone from its list now, sent to the server
+ * later (lib/undo). Offline or refused, it comes back.
+ */
+export function deleteRecordWithUndo<TOut extends { id: string }, TFields>(
+  kind: Kind<TOut, TFields>,
+  patientId: string,
+  id: string,
+) {
+  void deleteWithUndo(
+    () =>
+      hideFromCache<TOut[]>(recordsKey(kind.key, patientId), (rows) =>
+        rows.filter((r) => r.id !== id),
+      ),
+    async () => {
+      online();
+      await kind.remove(patientId, id);
+      refresh(kind.key, patientId);
+    },
+  );
+}
+
 export function useDeleteRecord<TOut, TFields>(kind: Kind<TOut, TFields>, patientId: string) {
   return useMutation({
     networkMode: "always",
@@ -354,6 +377,30 @@ export function usePendingVitals(patientId: string | undefined) {
       return (await pendingWrites()).filter((w) => w.path === path);
     },
   });
+}
+
+/** A reading (its one or more values: blood pressure and pulse) with «Буцаах» (UX audit #13). */
+export function deleteVitalsWithUndo(patientId: string, ids: string[]) {
+  void deleteWithUndo(
+    () =>
+      hideFromCache<Vital[]>(vitalsKey(patientId), (rows) =>
+        rows.filter((r) => !ids.includes(r.id)),
+      ),
+    async () => {
+      online();
+      try {
+        for (const id of ids)
+          await removed(
+            api.DELETE("/api/v1/patients/{patient_id}/vitals/{vital_id}", {
+              params: { path: { patient_id: patientId, vital_id: id } },
+            }),
+          );
+      } finally {
+        // a part already deleted is not shown again
+        void queryClient.invalidateQueries({ queryKey: vitalsKey(patientId) });
+      }
+    },
+  );
 }
 
 export function useDeleteVital(patientId: string) {

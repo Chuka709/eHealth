@@ -88,6 +88,7 @@ for (const kind of ["events", "allergies", "contacts", "appointments", "question
     return json(201, row);
   };
 }
+let deletes: string[] = [];
 let nka: string | null = null;
 handlers[`GET ${P}/no-known-allergies`] = () => json(200, { confirmed_on: nka });
 handlers[`PUT ${P}/no-known-allergies`] = () => {
@@ -116,12 +117,17 @@ beforeEach(() => {
   mockStore.set("lt.account", "00000000-0000-4000-8000-000000000001");
   store = {};
   posts = [];
+  deletes = [];
   vitalStatus = 201;
   nka = null;
   mockFetch.mockReset();
   mockFetch.mockImplementation(async (input: Request | string, init?: RequestInit) => {
     const request = typeof input === "string" ? new Request(input, init) : input;
     const path = request.url.slice(apiBaseUrl.length).split("?")[0];
+    if (request.method === "DELETE" && !path.endsWith("no-known-allergies")) {
+      deletes.push(path.slice(P.length));
+      return new Response(null, { status: 204 });
+    }
     const handler = handlers[`${request.method} ${path}`];
     if (!handler) return json(404, { code: "not_found", message_key: "error.not_found" });
     return handler(request);
@@ -315,4 +321,55 @@ test("an appointment is reminded a day and two hours before, without its name (H
     expect(n.content.title).toBe("Танд товлол байна");
     expect(JSON.stringify(n.content)).not.toMatch(/биопси|эмнэлэг/i);
   }
+});
+
+const ALLERGY = {
+  id: "a1",
+  substance: "Пенициллин",
+  reaction: null,
+  severity: null,
+  noted_on: null,
+  created_at: "",
+  updated_at: null,
+};
+
+test("an allergy (on the emergency card) is deleted only after a question (H41)", async () => {
+  store.allergies = [ALLERGY];
+  const asked = jest.spyOn(Alert, "alert").mockImplementation((_t, _m, buttons) => {
+    buttons?.find((b) => b.style === "destructive")?.onPress?.();
+  });
+  await openProfile();
+  await fireEvent.press(await screen.findByTestId("profile-allergies"));
+  await press("Пенициллин");
+  await press("«Пенициллин»-г устгах");
+  expect(asked).toHaveBeenCalledTimes(1);
+  await waitFor(() => expect(deletes).toEqual(["/allergies/a1"]));
+  expect(screen.queryByTestId("undo-snackbar")).toBeNull(); // no «Буцаах»: it was asked
+  asked.mockRestore();
+});
+
+test("a question goes at once with «Буцаах», and nothing is sent when it is undone (UX #13)", async () => {
+  store.questions = [
+    {
+      id: "q1",
+      text: "Тунг өөрчлөх үү",
+      appointment_id: null,
+      answer: null,
+      status: "open",
+      created_at: "",
+      updated_at: null,
+    },
+  ];
+  const asked = jest.spyOn(Alert, "alert");
+  await openProfile();
+  await fireEvent.press(await screen.findByTestId("profile-questions"));
+  await press(/Тунг өөрчлөх үү/);
+  await press("«Тунг өөрчлөх үү»-г устгах");
+  expect(asked).not.toHaveBeenCalled();
+  expect(await screen.findByTestId("undo-snackbar")).toBeOnTheScreen();
+  await waitFor(() => expect(screen.queryByText(/Тунг өөрчлөх үү/)).toBeNull());
+  await press("Буцаах");
+  expect(await screen.findByText(/Тунг өөрчлөх үү/)).toBeOnTheScreen();
+  expect(deletes).toEqual([]);
+  asked.mockRestore();
 });

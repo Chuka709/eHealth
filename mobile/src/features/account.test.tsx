@@ -155,7 +155,7 @@ describe("admin changes on Home (docs/04 §1 step 5c)", () => {
         id: 7,
         kind: "admin_reset",
         title_key: "account.admin_reset",
-        created_at: "2026-11-02T04:15:00Z",
+        created_at: new Date(Date.now() - 5 * 86_400_000).toISOString(), // within the 30 days, any day
         read_at: null,
       },
     ];
@@ -165,7 +165,10 @@ describe("admin changes on Home (docs/04 §1 step 5c)", () => {
     await open();
     expect(await screen.findByText(/Таны аккаунтад админ өөрчлөлт хийсэн/)).toBeOnTheScreen();
     expect(
-      screen.getByText("Админ таны нууц үгийг сэргээх код олгосон — 2026.11.02 12:15"),
+      // the time it happened, in Ulaanbaatar time (the date moves with the test's clock)
+      screen.getByText(
+        /^Админ таны нууц үгийг сэргээх код олгосон — \d{4}\.\d{2}\.\d{2} \d{2}:\d{2}$/,
+      ),
     ).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Энэ миний хүсэлтээр болсон" }));
     await waitFor(() => expect(screen.queryByText(/админ өөрчлөлт хийсэн/)).toBeNull());

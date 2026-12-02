@@ -16,7 +16,13 @@ import { ownProfile, usePatients } from "@/features/records/use-profile";
 import { newClientId } from "@/lib/random";
 import { useErrorText } from "@/lib/use-error-text";
 
-import { useDeleteRecord, useRecords, useSaveRecord } from "./use-health";
+import { deleteRecordWithUndo, useDeleteRecord, useRecords, useSaveRecord } from "./use-health";
+
+/**
+ * Shown on the emergency card, its saved copy, the PDF and share links: deleted only after a
+ * question, never with «Буцаах» alone (medical review #13 M2, H41).
+ */
+const ASK_BEFORE_DELETE = new Set(["allergies", "contacts"]);
 
 type KindArg = Parameters<typeof useRecords>[0];
 
@@ -207,16 +213,24 @@ function EditorForm<T extends { id: string }, D>({
       { onSuccess: onDone },
     );
   };
-  const onDelete = () =>
-    Alert.alert(t("deleteTitle", { name }), t("deleteConfirm"), [
-      { text: tc("cancel"), style: "cancel" },
-      {
-        text: t("deleteYes"),
-        style: "destructive",
-        // biome-ignore lint/style/noNonNullAssertion: shown only for a stored record
-        onPress: () => remove.mutate(item!.id, { onSuccess: onDone }),
-      },
-    ]);
+  const onDelete = () => {
+    // biome-ignore lint/style/noNonNullAssertion: shown only for a stored record
+    const id = item!.id;
+    if (ASK_BEFORE_DELETE.has(kind.key)) {
+      Alert.alert(t("deleteAsk", { name }), t("deleteConfirm"), [
+        { text: tc("cancel"), style: "cancel" },
+        {
+          text: t("deleteYes"),
+          style: "destructive",
+          onPress: () => remove.mutate(id, { onSuccess: onDone }),
+        },
+      ]);
+      return;
+    }
+    // no modal: the record leaves its list and «Буцаах» is offered (UX audit #13)
+    deleteRecordWithUndo(kind as never, patientId, id);
+    onDone();
+  };
   const failure = save.error ?? remove.error;
 
   return (
@@ -229,7 +243,13 @@ function EditorForm<T extends { id: string }, D>({
       {item && (
         // apart from Save: a slip of the thumb never lands on Delete
         <View style={{ marginTop: space.xl }}>
-          <Button label={t("delete")} variant="danger" busy={remove.isPending} onPress={onDelete} />
+          <Button
+            label={t("delete")}
+            accessibilityLabel={t("deleteTitle", { name })}
+            variant="danger"
+            busy={remove.isPending}
+            onPress={onDelete}
+          />
         </View>
       )}
     </Screen>

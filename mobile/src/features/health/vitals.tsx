@@ -1,7 +1,7 @@
 import { fontSize, radius, space } from "@labtrack/shared";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 import { Text } from "@/components/app-text";
 import { Button } from "@/components/button";
@@ -21,9 +21,9 @@ import { useErrorText } from "@/lib/use-error-text";
 import { usePalette } from "@/theme/use-palette";
 import { useRecordProfile } from "./record-screens";
 import {
+  deleteVitalsWithUndo,
   dismissFailedVital,
   recordVitals,
-  useDeleteVital,
   useFailedVitals,
   usePendingVitals,
   useVitals,
@@ -65,15 +65,12 @@ function useVitalText() {
 /** Latest of each kind, the last 90 days, and "add". Values are never judged (rule 5/10). */
 export function VitalsScreen() {
   const t = useTranslations("app.health.vital");
-  const th = useTranslations("app.health");
-  const tc = useTranslations("app.common");
   const p = usePalette();
   const router = useRouter();
   const errorText = useErrorText();
   const text = useVitalText();
   const { patients, own } = useRecordProfile();
   const vitals = useVitals(own?.id);
-  const remove = useDeleteVital(own?.id ?? "");
   const failed = useFailedVitals(own?.id);
   const pending = usePendingVitals(own?.id);
   if (patients.isPending || (own && vitals.isPending)) return <LoadingView />;
@@ -102,24 +99,18 @@ export function VitalsScreen() {
       : text(r.rows[r.kind] as Vital);
   const what = (r: Reading) =>
     `${t(`kinds.${r.kind}` as "kinds.pulse")} ${describe(r)}, ${formatDateTime(r.at)}`;
+  // no modal: the reading leaves the list and «Буцаах» is offered (UX audit #13)
   const confirm = (r: Reading) =>
-    Alert.alert(t("deleteReading", { what: what(r) }), th("deleteConfirm"), [
-      { text: tc("cancel"), style: "cancel" },
-      {
-        text: th("deleteYes"),
-        style: "destructive",
-        onPress: () => {
-          for (const v of Object.values(r.rows)) if (v) remove.mutate(v.id);
-        },
-      },
-    ]);
+    deleteVitalsWithUndo(
+      own?.id ?? "",
+      Object.values(r.rows).flatMap((v) => (v ? [v.id] : [])),
+    );
   const waiting = pending.data ?? [];
   return (
     <Screen>
       <ProfileBanner />
       <Paragraph muted>{t("plausibleOnly")}</Paragraph>
       <Button label={t("add")} onPress={() => router.push("/vitals/new")} />
-      {remove.error && <FormMessage kind="error" text={errorText(remove.error)} />}
       {(failed.data ?? []).map((w) => (
         <View key={w.id} style={styles.failed}>
           <FormMessage kind="warning" text={t("refused", { what: queuedText(w.body) })} />

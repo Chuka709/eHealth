@@ -11,6 +11,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { useColorScheme } from "react-native";
+import { UndoSnackbar } from "@/components/undo-snackbar";
 import { restoreSession } from "@/features/auth/session";
 import { useSession } from "@/features/auth/use-session";
 import { useLocked } from "@/features/lock/lock-store";
@@ -59,6 +60,7 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <ThemeProvider value={scheme === "dark" ? darkTheme : lightTheme}>
             <RootNavigator />
+            <UndoSnackbar />
             <StatusBar style="auto" />
           </ThemeProvider>
         </QueryClientProvider>

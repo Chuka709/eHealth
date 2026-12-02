@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { LabReport } from "@/features/upload/use-reports";
 import { api } from "@/lib/api";
+import { queryClient } from "@/lib/query-client";
+import { deleteWithUndo, hideFromCache } from "@/lib/undo";
 
 /**
  * The person's review of a draft lab report (Phase 5.3-5.4). Every change goes to the server,
@@ -90,20 +92,57 @@ export function useLabTests() {
   });
 }
 
+/**
+ * A draft row (not a critical one: that keeps its warning) deleted with «Буцаах» (UX audit
+ * #13): gone from the report now, sent later; the server's report is then kept.
+ */
+export function deleteDraftRowWithUndo(patientId: string, reportId: string, resultId: string) {
+  void deleteWithUndo(
+    () =>
+      hideFromCache<LabReport>(reportKey(patientId, reportId), (r) => ({
+        ...r,
+        results: r.results.filter((x) => x.id !== resultId),
+      })),
+    async () => {
+      const { error } = await api.DELETE(
+        "/api/v1/patients/{patient_id}/reports/{report_id}/results/{result_id}",
+        {
+          params: {
+            path: { patient_id: patientId, report_id: reportId, result_id: resultId },
+            query: { critical_seen: false },
+          },
+        },
+      );
+      if (error) throw error;
+      // deleted: a failed re-read is not a failed delete (medical review L2)
+      await fetchReport(patientId, reportId).then(
+        (report) => storeIn(queryClient, patientId, report),
+        () => void queryClient.invalidateQueries({ queryKey: ["reports", patientId] }),
+      );
+    },
+  );
+}
+
 /** Keep every cached copy of the report as the server now has it. */
 function useStore(patientId: string | undefined) {
   const client = useQueryClient();
-  return (report: LabReport) => {
-    client.setQueryData(reportKey(patientId, report.id), report);
-    void client.invalidateQueries({ queryKey: ["reports", patientId, "typed"] });
-    if (report.document_id) {
-      client.setQueryData<LabReport[]>(
-        ["documents", patientId, report.document_id, "reports"],
-        (old) => old?.map((r) => (r.id === report.id ? report : r)),
-      );
-      void client.invalidateQueries({ queryKey: ["documents", patientId] });
-    }
-  };
+  return (report: LabReport) => storeIn(client, patientId, report);
+}
+
+function storeIn(
+  client: ReturnType<typeof useQueryClient>,
+  patientId: string | undefined,
+  report: LabReport,
+) {
+  client.setQueryData(reportKey(patientId, report.id), report);
+  void client.invalidateQueries({ queryKey: ["reports", patientId, "typed"] });
+  if (report.document_id) {
+    client.setQueryData<LabReport[]>(
+      ["documents", patientId, report.document_id, "reports"],
+      (old) => old?.map((r) => (r.id === report.id ? report : r)),
+    );
+    void client.invalidateQueries({ queryKey: ["documents", patientId] });
+  }
 }
 
 function unwrap<T>({ data, error }: { data?: T; error?: unknown }): T {

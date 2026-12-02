@@ -181,6 +181,8 @@ async function postRefresh(refreshToken: string) {
 export async function signOut(): Promise<void> {
   // Let a running rotation finish so we revoke the newest token, not the one it replaced.
   await inflight?.catch(() => undefined);
+  // a delete still offered for undo is sent while the session works (UX audit #13)
+  await import("@/lib/undo").then((u) => u.commitPending()).catch(() => undefined);
   const refreshToken = await readSecure(secureKeys.refresh).catch(() => null);
   // while the session still works: no more pushes for it on this phone (2.8f-1 M2)
   await import("@/features/push/push-token")
@@ -208,6 +210,9 @@ export async function wipeLocal(
 ): Promise<void> {
   epoch += 1;
   wiping = true;
+  // a delete still waiting is forgotten: it can no longer be sent, and its undo must never put
+  // the old account's row into the next one's cache (UX audit #13)
+  await import("@/lib/undo").then((u) => u.discardPending()).catch(() => undefined);
   clearAccessToken();
   clearPendingActivationToken();
   setBiometricOn(false);

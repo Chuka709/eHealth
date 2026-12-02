@@ -717,8 +717,6 @@
       "add": "Add",
       "save": "Save",
       "delete": "Delete",
-      "deleteConfirm": "Delete this record? This cannot be undone.",
-      "deleteYes": "Yes, delete",
       "empty": "Nothing recorded yet.",
       "notFound": "Record not found.",
       "required": "Fill in this field.",
@@ -879,7 +877,7 @@
         "chartPeriod": "Readings of the last 90 days. One-off urine and fluid amounts are not charted - they are in the list."
       },
       "loadFailed": "Could not load",
-      "deleteTitle": "Delete “{name}”?",
+      "deleteTitle": "Delete “{name}”",
       "groups": {
         "care": "Transplant and care",
         "health": "Health",
@@ -899,7 +897,10 @@
         "rowHint": "No known allergies",
         "hintReadOnly": "No allergy recorded does not mean no allergies.",
         "confirmAction": "Confirm"
-      }
+      },
+      "deleteAsk": "Delete “{name}”?",
+      "deleteConfirm": "It also leaves the emergency card, the PDF and shared links. This cannot be undone.",
+      "deleteYes": "Yes, delete"
     },
     "emergency": {
       "title": "Emergency card",
@@ -1792,6 +1793,14 @@
         "fhirHint": "FHIR is the international standard health systems use to exchange data."
       },
       "unavailable": "Sharing files is not available on this device."
+    },
+    "undo": {
+      "deleted": "Deleted.",
+      "undo": "Undo",
+      "failed": "Could not delete — the entry is back.",
+      "dismiss": "Close",
+      "undoHint": "Undo brings it back.",
+      "failedOffline": "Could not delete — the entry is back. Check your connection and try again."
     }
   },
   "status": {
