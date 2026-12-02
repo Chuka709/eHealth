@@ -423,6 +423,9 @@ class DoseAlarmService : Service() {
     private const val WAKE_MS = 10_000L
     private val PATTERN = longArrayOf(0, 700, 300, 700, 300, 700, 1200)
 
+    /** Whether the alarm clock rings now (the app opening stops it - DoseAlarmPackage). */
+    fun isRinging(): Boolean = ringing != null
+
     /** From the app (opened, answered, signed out): the reminder is not given back. */
     fun stop(context: Context) {
       // the loud fallback goes too: the reminder has been answered
