@@ -1,21 +1,17 @@
 @import "tailwindcss";
 
+/* Light only: every page (admin, share viewer, legal) is designed on slate-50 with dark text.
+   The template's dark override painted the space below a short page black under a light card. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8fafc; /* slate-50, the pages' own ground */
+  --foreground: #0f172a; /* slate-900 */
+  color-scheme: light;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-noto);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
