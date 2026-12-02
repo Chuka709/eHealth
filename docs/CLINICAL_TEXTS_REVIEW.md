@@ -1,6 +1,6 @@
 # Эмнэлзүйн текстийн хяналт (Q12)
 
-_Нийт 1095 текст._
+_Нийт 1211 текст._
 
 **Зорилго:** шилжүүлэн суулгалтын эмч + лабораторийн эмч апп-ын эмнэлзүйн текстийг нэг дор хянана (эмчийн шийдвэр 2026.11.18, ★). Одоогоор зөвхөн такролимусын CV%-ийн карт хянуулах хүртэл өвчтөнд нуугдсан; бусад текст апп-д харагдаж байгаа тул бетаг нээхээс өмнө хянагдсан байх ёстой (BETA B5).
 
@@ -1200,4 +1200,127 @@ _Нийт 1095 текст._
 | `doctor` | Линкийг бүтнээр нь (таслахгүйгээр) нээгээд, өвчтөний тусад нь (жишээ нь амаар) өгсөн 6 оронтой PIN кодыг оруулна уу. Мэдээллийг өвчтөн өөрөө оруулсан эсвэл AI-аар уншуулаад өөрөө баталсан тул шийдвэр гаргахдаа эх хариутай тулгана уу. | Open the link in full (not cut off), then enter the 6-digit PIN the patient gave you separately (for example, by voice). The records were entered by the patient, or read by AI and confirmed by the patient — check them against the original report before any clinical decision. | |
 | `switchTo` | English | Монгол | |
 | `nav` | Хуулийн баримтууд | Legal documents | |
+
+## Эмчийн web самбар (нэвтрэх, хавтас, тэмдэглэл, зорилт, стероидын карт, CV%, PDF)
+
+Хянагч: эмч, лабын эмч. Түлхүүр: `web.doctor` (116).
+
+| Түлхүүр | Монгол | English | Санал |
+|---|---|---|---|
+| `title` | Эмчийн самбар | Doctor's dashboard | |
+| `loginTitle` | Эмч нэвтрэх | Doctor sign-in | |
+| `username` | Хэрэглэгчийн нэр | Username | |
+| `password` | Нууц үг | Password | |
+| `continue` | Үргэлжлүүлэх | Continue | |
+| `scanTitle` | Утсаараа батална уу | Approve on your phone | |
+| `scanSteps` | Утасныхаа LabTrack апп-ыг нээж, Тохиргоо → «Компьютерт нэвтрэх» хэсгээс энэ кодыг уншуулна уу. Апп нь энэ компьютерийг харуулж, батлахыг асууна. | Open LabTrack on your phone and scan this code in Settings → “Sign in on a computer”. The app shows this computer and asks you to approve. | |
+| `qrAlt` | Утасны LabTrack апп-аар уншуулах нэвтрэх код | Sign-in code to scan with the LabTrack phone app | |
+| `waiting` | Утаснаас батлахыг хүлээж байна… | Waiting for approval on your phone… | |
+| `until` | Код {time} хүртэл хүчинтэй. | The code is valid until {time}. | |
+| `codeEnded` | Кодын хугацаа дууссан эсвэл хүчингүй болсон. Дахин эхлүүлнэ үү. | The code has expired or is no longer valid. Start again. | |
+| `restart` | Дахин эхлүүлэх | Start again | |
+| `ended` | Нэвтрэлт дууссан (15 минут идэвхгүй эсвэл 8 цаг өнгөрсөн). Дахин нэвтэрнэ үү. | You were signed out (15 minutes idle or 8 hours passed). Please sign in again. | |
+| `sharedComputer` | Дундын компьютер дээр ажлаа дуусгаад заавал «Гарах» дарна уу. | On a shared computer, always press “Sign out” when you finish. | |
+| `idle` | 15 минут идэвхгүй бол автоматаар гарна. | You are signed out after 15 minutes without activity. | |
+| `signOut` | Гарах | Sign out | |
+| `brand` | LabTrack MN | LabTrack MN | |
+| `area` | Эмчийн самбар | Doctor's dashboard | |
+| `skip` | Үндсэн агуулга руу шилжих | Skip to main content | |
+| `patients` | Өвчтөнүүд | Patients | |
+| `patientsCount` | Таныг урьсан {n} өвчтөн | {n} patients invited you | |
+| `search` | Нэрээр хайх | Search by name | |
+| `noMatch` | «{q}» нэртэй өвчтөн олдсонгүй. | No patient named “{q}”. | |
+| `emptyTitle` | Одоогоор өвчтөн алга | No patients yet | |
+| `emptyBody` | Өвчтөн LabTrack апп-аасаа «Профайл → Хуваалцах → Эмчтэй хуваалцах» хэсэгт таны хэрэглэгчийн нэрийг оруулж урина. Урилгыг утсаараа хүлээн авсны дараа өвчтөн энд гарна. | A patient invites you from the LabTrack app under “Profile → Share → Share with a doctor” with your username. Once you accept on your phone, the patient appears here. | |
+| `yourUsername` | Таны хэрэглэгчийн нэр: {username} | Your username: {username} | |
+| `born` | Төрсөн {date} | Born {date} | |
+| `sex.male` | Эр | Male | |
+| `sex.female` | Эм | Female | |
+| `sex.unknown` | Хүйс тодорхойгүй | Sex not given | |
+| `minor` | Хүүхэд | Child | |
+| `accessUntil` | {date} хүртэл харах эрхтэй | You can view until {date} | |
+| `accessOpen` | Хугацаагүй эрх (өвчтөн цуцалж болно) | No end date (the patient can end it) | |
+| `attentionCount` | Анхаарах {n} | {n} to review | |
+| `open` | Нээх | Open | |
+| `backToList` | Өвчтөнүүд | Patients | |
+| `viewNoted` | Таны үзсэнийг өвчтөн апп-ынхаа «Хэн хэзээ үзсэн» хэсгээс хардаг. | The patient sees your views under “Who viewed it” in their app. | |
+| `attentionTitle` | Анхаарах үзүүлэлт | Needs attention | |
+| `attentionHint` | Сүүлийн 90 хоногийн батлагдсан хариунд лабын лавлах хэмжээнээс гадуур гарсан, эсвэл эх баримтаас шалгах шаардлагатай утгууд (хамгийн ихдээ 5). | Values in the last 90 days of confirmed results that are outside the lab's range or need checking against the source document (up to 5). | |
+| `keyTitle` | Гол үзүүлэлтүүд | Key results | |
+| `keyHint` | Үзүүлэлт бүрийн сүүлийн батлагдсан утга хэвлэснээр. Зурвас нь лабын лавлах хэмжээ, цэг нь утга. | The latest confirmed value of each test, as printed. The band is the lab's range, the dot the value. | |
+| `noResults` | Батлагдсан шинжилгээний хариу алга. | No confirmed lab results. | |
+| `reference` | Лавлах {range} | Range {range} | |
+| `noReference` | Лавлах хэмжээгүй | No reference range | |
+| `possiblyCritical` | Эх баримтаас шалгана уу | Check the source document | |
+| `allergiesTitle` | Харшил | Allergies | |
+| `noAllergiesRecorded` | Харшил бүртгээгүй — энэ нь харшилгүй гэсэн үг биш. | No allergy recorded — this does not mean there are none. | |
+| `nka` | Мэдэгдэж буй харшилгүй (өөрөө баталсан, {date}). | No known allergies (self-reported, confirmed {date}). | |
+| `transplantTitle` | Шилжүүлэн суулгалт | Transplant | |
+| `noTransplant` | Бүртгээгүй. | Not recorded. | |
+| `medsTitle` | Одоо уудаг эм | Current medicines | |
+| `noMeds` | Одоо уудаг эм бүртгээгүй. | No current medicine recorded. | |
+| `medSince` | Эхэлсэн {date} | Started {date} | |
+| `steroidCard` | Стероидын карт | Steroid card | |
+| `steroidBy` | {name} тэмдэглэсэн | Marked by {name} | |
+| `steroidSelf` | Өвчтөн өөрөө тэмдэглэсэн | Marked by the patient | |
+| `loadFailed` | Зарим мэдээллийг ачаалж чадсангүй. Хуудсыг дахин ачаална уу. | Some information could not be loaded. Please reload the page. | |
+| `notFoundTitle` | Өвчтөн олдсонгүй | Patient not found | |
+| `notFoundBody` | Энэ өвчтөний мэдээллийг харах эрх танд алга, эсвэл эрх нь дууссан байна. Өвчтөн дахин урьвал энд гарна. | You cannot view this patient, or your access has ended. If the patient invites you again, they appear here. | |
+| `attentionUnknown` | Хариуг ачаалж чадсангүй | Results could not be loaded | |
+| `sectionFailed` | Энэ хэсгийг ачаалж чадсангүй. Хуудсыг дахин ачаална уу. | This section could not be loaded. Please reload the page. | |
+| `listFailed` | Өвчтөнүүдийн жагсаалтыг ачаалж чадсангүй. Хуудсыг дахин ачаална уу. | The patient list could not be loaded. Please reload the page. | |
+| `steroidByDoctor` | Эмч тэмдэглэсэн | Marked by a doctor | |
+| `medsHint` | Өвчтөний бүртгэснээр. Жортой тулгана уу. | As recorded by the patient. Check against the prescription. | |
+| `noDose` | Тун бүртгээгүй | No dose recorded | |
+| `previous` | Өмнөх {value}, {date} | Before {value}, {date} | |
+| `lastResult` | Сүүлийн хариу {date} | Latest result {date} | |
+| `noResultYet` | Батлагдсан хариу алга | No confirmed result | |
+| `bornUnknown` | Төрсөн огноо бүртгээгүй | Birth date not recorded | |
+| `loading` | Ачаалж байна… | Loading… | |
+| `errorTitle` | Хуудсыг харуулж чадсангүй | This page could not be shown | |
+| `errorBody` | Сервертэй холбогдоход алдаа гарлаа. Дахин оролдоно уу. | The server could not be reached. Please try again. | |
+| `retry` | Дахин оролдох | Try again | |
+| `colPatient` | Өвчтөн | Patient | |
+| `colTransplant` | Шилжүүлэн суулгалт | Transplant | |
+| `colAttention` | Анхаарах | To review | |
+| `colAccess` | Харах эрх | Access | |
+| `identity` | Нээлттэй хавтас | Open chart | |
+| `tabsLabel` | Өвчтөний хавтасны хэсгүүд | Sections of the patient's chart | |
+| `tabOverview` | Тойм | Overview | |
+| `tabTrends` | Хандлага | Trends | |
+| `tabTimeline` | Цагийн хэлхээс | Timeline | |
+| `tabResults` | Шинжилгээний хариу | Lab results | |
+| `trendsPick` | Шинжилгээ сонгоно уу | Choose a test | |
+| `trendsPickHint` | Зүүн талын жагсаалтаас үзүүлэлт сонгоход хандлага нь энд гарна. | Pick a test from the list to see its trend here. | |
+| `trendsTests` | Шинжилгээнүүд | Tests | |
+| `trendsResults` | {count} хариу | {count} results | |
+| `chartTable` | Утгууд хүснэгтээр | Values as a table | |
+| `colDate` | Огноо | Date | |
+| `colValue` | Утга (хэвлэснээр) | Value (as printed) | |
+| `colRange` | Лабын лавлах | Lab's range | |
+| `colFlag` | Лавлахтай харьцуулсан | Against the lab's range | |
+| `colLab` | Лаборатори | Lab | |
+| `notDrawnPoint` | графикт ороогүй | not drawn | |
+| `more` | Цааш үзэх | Show more | |
+| `resultsTitle` | Батлагдсан хариунууд | Confirmed results | |
+| `resultsHint` | Хариу бүр хэвлэснээрээ. Нээж мөр бүрийг харна. | Each result as printed. Open one to see its rows. | |
+| `reportTitle` | Шинжилгээний хариу | Lab result | |
+| `reportCollected` | Дээж авсан {date} | Sample taken {date} | |
+| `reportCollectedByUser` | Цагийг өвчтөн оруулсан | Time entered by the patient | |
+| `reportBackToResults` | Бүх хариу | All results | |
+| `colTest` | Шинжилгээ | Test | |
+| `reportNotFound` | Хариу олдсонгүй. | Result not found. | |
+| `chartLegend` | Лавлах хэмжээ нь тухайн хариу дээр бичигдсэнээр (лаборатори солигдоход өөрчлөгдөж болно); нэг талтай хэмжээ («< 5») зурвасгүй. Утга бүр хэвлэснээрээ доорх хүснэгтэд бий. | Each range is as printed on its result (it may change with the lab); a one-sided range (“< 5”) has no band. Every value, as printed, is in the table below. | |
+| `lastResultLabel` | Сүүлийн хариу | Latest result | |
+| `keyBand` | Лабын лавлах хэмжээ | Lab's range | |
+| `keyNormal` | Лавлах хэмжээнд | Within the range | |
+| `keyHigh` | Лавлахаас их / ялгаатай | Above / different | |
+| `keyLow` | Лавлахаас бага | Below the range | |
+| `keyCritical` | Критик | Critical | |
+| `keyHollow` | Лавлах хэмжээгүй, эсвэл «<», «>» утга | No range, or a value printed with “<” or “>” | |
+| `tabClinical` | Эмчийн хэсэг | Doctor's part | |
+| `pdf` | Хураангуй PDF | Summary PDF | |
+| `pdfFailed` | PDF-ийг үүсгэж чадсангүй. Дахин оролдоно уу. | The PDF could not be made. Please try again. | |
+| `check` | Шалгах | Check | |
+| `edit` | Засах | Edit | |
 

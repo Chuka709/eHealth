@@ -20,7 +20,7 @@ export interface LegalDoc {
   sections: readonly { heading: string; blocks: readonly Block[] }[];
 }
 
-const UPDATED = "2026.11.18";
+const UPDATED = "2026.12.03";
 
 const mnDraft =
   "НООРОГ — хуульчаар хянуулж, компанийн мэдээллээр бөглөсний дараа хүчин төгөлдөр болно. " +
@@ -50,6 +50,7 @@ const privacyMn: LegalDoc = {
           "Профайл: нэр, төрсөн огноо, хүйс; хүүхдийн профайлыг эцэг эх эсвэл асран хамгаалагч нь оруулна.",
           "Эрүүл мэндийн мэдээлэл (таны оруулснаар): шилжүүлэн суулгалт, эм ба тун, уусан/алгассан тэмдэглэл, эмчилгээ ба үйл явдал, амин үзүүлэлт, харшил, яаралтай үед холбоо барих хүмүүс, товлол, эмчээс асуух асуулт, шинжилгээний баримт (зураг, PDF) ба хариу.",
           "Төхөөрөмж: мэдэгдэл хүргэх төхөөрөмжийн дугаар, сануулга яг цагтаа ирэх зөвшөөрөл өгсөн эсэх, нэвтэрсэн төхөөрөмжүүд.",
+          "Эмч компьютерээр (вэбээр) нэвтрэхэд: хөтчийн нэр ба сүлжээний хаяг (IP) — нэвтрэх оролдлогыг утсан дээрээ таньж батлахад хэрэглэгдэж, 2 хоногийн дотор устна. Нэвтэрсэн/амжилтгүй оролдсон тухай бүртгэл (хаягтай) аюулгүй байдлын зорилгоор 90 хоног хадгалагдана.",
           "Аюулгүй байдлын бүртгэл: хэн, хэзээ, ямар үйлдэл хийсэн — зөвхөн дугаар, утга агуулахгүй.",
           "Хэрэглээний тоо: нэр, эрүүл мэндийн утгагүй, таныг шууд илэрхийлэхгүй дугаартай тоо (жишээ нь дэлгэц нээгдсэн тоо).",
         ],
@@ -80,6 +81,7 @@ const privacyMn: LegalDoc = {
       blocks: [
         [
           "Зөвхөн таны урьсан хүмүүс: асран хамгаалагч (тунгийн мэдэгдэл авна), эмч (зорилт, тэмдэглэл бичнэ), зөвхөн үзэх эрхтэй хүн. Хэн хэзээ нээснийг та харж, эрхийг хүссэн үедээ цуцална.",
+          "Таны урьсан эмч мэдээллийг утасны апп-аас гадна компьютерийн хөтчөөр (вэбээр) харж болно — зөвхөн таны олгосон эрх хүчинтэй байх хугацаанд. Эмч «эмчид үзүүлэх» PDF татах бүр бүртгэгдэж, тухайн өдөр эмч нээсэн нь танд «хэн нээсэн»-д харагдана. Татсан файлыг хамгаалах нь эмчийн үүрэг.",
           "Линк ба QR: хугацаатай (30 хоногоос ихгүй), PIN кодтой, зөвхөн таны сонгосон хэсэг; та цуцалж болно.",
           "Админ (компанийн ажилтан) таны эрүүл мэндийн мэдээллийг харахгүй — систем хаалттай. Онцгой тохиолдолд хоёр админ батлах ба бүртгэгдэнэ.",
           "Хуулиар шаардсан үед эрх бүхий байгууллагад.",
@@ -95,6 +97,7 @@ const privacyMn: LegalDoc = {
           "Хэн ямар мэдээлэл харж болохыг сервер бичлэг бүрээр шалгана.",
           "Утсан дээрх хуулбар шифрлэгдсэн; гарахад устна. Биометр/PIN түгжээ.",
           "Нууц үгийг буцааж тайлах боломжгүй хэлбэрээр хадгална; бүх төхөөрөмжөөс нэг дор гарах боломжтой.",
+          "Эмч вэбээр нэвтрэхэд нууц үгээс гадна дор хаяж нэг хоног нэвтэрсэн утсаараа QR уншуулж батална. Вэб сесс 15 минут идэвхгүй бол, ямар ч байсан 8 цагийн дараа дуусна; хөтчид зөвхөн нэвтрэлтийн күүкинүүд үлдэж, мэдээлэл кэшлэгдэхгүй.",
         ],
       ],
     },
@@ -160,6 +163,7 @@ const privacyEn: LegalDoc = {
           "Profile: name, date of birth, sex; a child's profile is entered by a parent or guardian.",
           "Health data (as you enter it): transplants, medicines and doses, doses taken or skipped, treatments and events, vital signs, allergies, emergency contacts, appointments, questions for the doctor, lab documents (images, PDF) and results.",
           "Device: the identifier used to deliver notifications, whether on-time reminders are allowed, signed-in devices.",
+          "When a doctor signs in on a computer (the web): the browser's name and network address (IP) — used so the doctor can recognise the attempt on their phone before approving it, and erased within 2 days. The record of successful and failed sign-ins (with the address) is kept 90 days for security.",
           "Security log: who did what and when — identifiers only, never values.",
           "Usage counts: without names or health values, under an identifier that does not name you (e.g. how often a screen is opened).",
         ],
@@ -190,6 +194,7 @@ const privacyEn: LegalDoc = {
       blocks: [
         [
           "Only people you invite: caregivers (dose alerts), doctors (targets and notes), view-only people. You see who opened your profile and when, and can revoke access at any time.",
+          "A doctor you invite can see your data in a computer browser (the web) as well as in the phone app — only while the access you gave is in force. Every download of the “summary for the doctor” PDF by a doctor is recorded, and the doctor's access that day appears in “who opened it”. Keeping a downloaded file safe is the doctor's responsibility.",
           "Links and QR codes: time-limited (no more than 30 days), PIN-protected, only the sections you choose; you can revoke them.",
           "Administrators (company staff) cannot see your health data — the system blocks it. Exceptional access needs two administrators and is logged.",
           "Authorities, when the law requires it.",
@@ -205,6 +210,7 @@ const privacyEn: LegalDoc = {
           "The server checks, record by record, who may see what.",
           "The copy on your phone is encrypted and erased when you sign out. Biometric/PIN lock.",
           "Passwords are stored in a form that cannot be turned back; you can sign out of every device at once.",
+          "A doctor signing in on the web also approves the sign-in by scanning a QR code with a phone that has been signed in for at least a day. A web session ends after 15 minutes without use, and after 8 hours in any case; the browser keeps only sign-in cookies, and no data is cached.",
         ],
       ],
     },
@@ -282,6 +288,7 @@ const termsMn: LegalDoc = {
           "Нэвтрэх мэдээллээ бусдад өгөхгүй байж, утсаа түгжээтэй байлгана уу.",
           "Зөвхөн өөрийн, эсвэл өөрийн асран хамгаалдаг хүүхдийн мэдээллийг оруулна уу.",
           "Хуваалцах линк, PIN-ийг зөвхөн итгэдэг хүндээ, тусад нь өгнө үү.",
+          "Эмч: вэб нэвтрэлтийг зөвхөн өөрийн өмнө байгаа компьютерийн QR-ээр батална уу; хэн нэгэн QR илгээж батлуулахыг хүсвэл бүү батал. Нийтийн компьютерээс гарахдаа «Гарах» дарна уу. Татсан PDF-ийг эмнэлгийн нууцын журмаар хадгалж, хэрэггүй болсон үед устгана уу.",
         ],
       ],
     },
@@ -339,6 +346,7 @@ const termsEn: LegalDoc = {
           "Please do not share your sign-in details, and keep your phone locked.",
           "Please enter only your own data, or that of a child in your care.",
           "Please give a share link and its PIN only to people you trust, separately.",
+          "Doctors: approve a web sign-in only for the QR code on the computer in front of you; never approve one because someone sent you a QR code. Press “Sign out” when you leave a shared computer. Keep downloaded PDFs under medical confidentiality and delete them once no longer needed.",
         ],
       ],
     },

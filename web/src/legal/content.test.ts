@@ -42,6 +42,22 @@ describe("legal pages (8.1)", () => {
     expect(mn).toContain("30 хоногийн");
   });
 
+  test("the doctor's web is described as the code runs it (W5; 0050-0052, H38, H42)", () => {
+    const en = text("privacy", "en");
+    const mn = text("privacy", "mn");
+    // web sign-in attempts: browser + IP, rows older than a day go in the daily run (maintenance WEB_LOGIN_RETENTION_DAYS)
+    expect(en).toContain("erased within 2 days");
+    expect(en).toContain("kept 90 days for security");
+    expect(mn).toContain("2 хоногийн дотор устна");
+    // the phone signed in for a day approves; idle 15 min / 8 h at most (session_rotate)
+    expect(en).toContain("at least a day");
+    expect(en).toContain("15 minutes");
+    expect(en).toContain("8 hours");
+    // every PDF download is audited; the patient sees the doctor's access that day
+    expect(en).toContain("appears in “who opened it”");
+    expect(text("terms", "en")).toContain("never approve one because someone sent you a qr code");
+  });
+
   test("the deletion page never offers a request form or an account lookup", () => {
     const en = text("deletion", "en");
     expect(en).toContain("cannot check whether an account exists");

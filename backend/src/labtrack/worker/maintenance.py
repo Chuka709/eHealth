@@ -4,6 +4,7 @@
   their health data, the account, the user's key - crypto-shredding).
 - Drop login/lockout records older than 90 days (auth_attempts retention).
 - Drop push receipts older than 7 days (Phase 2.8b).
+- Drop web sign-in attempts older than a day (W5; a browser label and an address).
 
 No task arguments; logs carry counts only.
 """
@@ -29,6 +30,7 @@ log = structlog.get_logger(__name__)
 PURGE_BATCH: Final = 50  # short transactions: each batch cascades whole profiles
 AUTH_ATTEMPT_RETENTION_DAYS: Final = 90
 PUSH_RECEIPT_RETENTION_DAYS: Final = 7
+WEB_LOGIN_RETENTION_DAYS: Final = 1  # the policy (0052) lets the worker see no newer row
 
 
 @dataclass(frozen=True)
@@ -36,6 +38,7 @@ class MaintenanceResult:
     purged_accounts: int
     auth_attempts_removed: int
     push_receipts_removed: int = 0
+    web_logins_removed: int = 0
 
 
 async def _purge(engine: AsyncEngine, bao: OpenBaoClient | None) -> int:
@@ -93,12 +96,25 @@ async def _receipt_retention(engine: AsyncEngine) -> int:
     return int(removed or 0)
 
 
+async def _web_login_retention(engine: AsyncEngine) -> int:
+    async with engine.connect() as conn, conn.begin():
+        removed = (
+            await conn.execute(
+                bound_text(
+                    "delete from web_logins where created_at < now() - make_interval(days => :d)"
+                ),
+                {"d": WEB_LOGIN_RETENTION_DAYS},
+            )
+        ).rowcount
+    return int(removed or 0)
+
+
 async def run_daily(maint_url: str, bao: OpenBaoClient | None = None) -> MaintenanceResult:
     """Both jobs run even if the other fails; a failure is logged (IDs/counts only) and raised
     so the task shows as failed. `bao`: where user keys are destroyed (production)."""
     engine = create_async_engine(maint_url, hide_parameters=True)
     failures: list[BaseException] = []
-    purged = removed = receipts = 0
+    purged = removed = receipts = web_logins = 0
     try:
         try:
             purged = await _purge(engine, bao)
@@ -116,14 +132,20 @@ async def run_daily(maint_url: str, bao: OpenBaoClient | None = None) -> Mainten
         except Exception as exc:
             log.error("maintenance_receipts_failed", error=type(exc).__name__)  # noqa: TRY400
             failures.append(exc)
+        try:
+            web_logins = await _web_login_retention(engine)
+        except Exception as exc:
+            log.error("maintenance_web_logins_failed", error=type(exc).__name__)  # noqa: TRY400
+            failures.append(exc)
     finally:
         await engine.dispose()
-    result = MaintenanceResult(purged, removed, receipts)
+    result = MaintenanceResult(purged, removed, receipts, web_logins)
     log.info(
         "maintenance_done",
         purged_accounts=result.purged_accounts,
         auth_attempts_removed=result.auth_attempts_removed,
         push_receipts_removed=result.push_receipts_removed,
+        web_logins_removed=result.web_logins_removed,
     )
     if failures:
         raise failures[0]
