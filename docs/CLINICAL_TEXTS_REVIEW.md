@@ -1,6 +1,6 @@
 # Эмнэлзүйн текстийн хяналт (Q12)
 
-_Нийт 1063 текст._
+_Нийт 1095 текст._
 
 **Зорилго:** шилжүүлэн суулгалтын эмч + лабораторийн эмч апп-ын эмнэлзүйн текстийг нэг дор хянана (эмчийн шийдвэр 2026.11.18, ★). Одоогоор зөвхөн такролимусын CV%-ийн карт хянуулах хүртэл өвчтөнд нуугдсан; бусад текст апп-д харагдаж байгаа тул бетаг нээхээс өмнө хянагдсан байх ёстой (BETA B5).
 
@@ -348,7 +348,7 @@ _Нийт 1063 текст._
 
 ## Эм, тун, сануулга, каталоггүй эмийн ангилал
 
-Хянагч: эмч. Түлхүүр: `app.meds` (224).
+Хянагч: эмч. Түлхүүр: `app.meds` (230).
 
 | Түлхүүр | Монгол | English | Санал |
 |---|---|---|---|
@@ -372,6 +372,7 @@ _Нийт 1063 текст._
 | `dose.undo` | Буцаах | Undo | |
 | `dose.undoLabel` | Буцаах — {time} {name} | Undo — {time} {name} | |
 | `dose.upcoming` | Цаг нь болоогүй | Not yet due | |
+| `dose.upcomingFrom` | Цаг нь болоогүй · {time} цагаас тэмдэглэнэ | Not yet due · can be recorded from {time} | |
 | `dose.saveFailed` | Тэмдэглэл хадгалагдсангүй. Дахин оролдоно уу. | The record was not saved. Try again. | |
 | `dose.undoFailed` | Буцааж чадсангүй. Сүлжээнд холбогдсон үед дахин оролдоно уу. | Could not undo. Try again when connected. | |
 | `dose.stateTakenBy` | Уусан — {who}, {time} | Taken — {who}, {time} | |
@@ -393,6 +394,8 @@ _Нийт 1063 текст._
 | `dose.groupOneByOneTitle` | Тун бүрийг тусад нь тэмдэглэнэ үү | Please record each dose on its own | |
 | `dose.groupOneByOneBody` | Энэ цагийн зарим тунг өмнө нь тэмдэглэсэн эсвэл шалгаж чадсангүй. Давхар тэмдэглэлээс сэргийлж тун бүрийн «Уусан»-ыг тусад нь дарна уу. | Some doses of this time were already recorded or could not be checked. To avoid a double record, tap "Taken" on each dose. | |
 | `dose.groupOneByOneOk` | Ойлголоо | OK | |
+| `dose.fromReminder` | Сануулгаас | From the reminder | |
+| `dose.fromReminderSay` | Сануулгаас нээсэн: {time}-ийн тунгууд | Opened from the reminder: {time} doses | |
 | `dose.laterHide` | Дараагийн тунгуудыг нуух | Hide later doses | |
 | `dose.laterTimes` | Өнөөдрийн дараагийн тунгууд ({n}) | Later doses today ({n}) | |
 | `dose.uncheckedTitle` | Энэ тунг өмнө нь тэмдэглэсэн эсэхийг шалгаж чадсангүй | Could not check whether this dose is already recorded | |
@@ -525,8 +528,9 @@ _Нийт 1063 текст._
 | `notify.title` | Эм уух цаг боллоо | Time for your medicine | |
 | `notify.channelAlarm` | Эмийн сануулга – сэрүүлгийн дуутай | Medicine reminders – alarm sound | |
 | `notify.channelSilent` | Эмийн сануулга – дуугүй (сэрүүлэг тусдаа дуугарна) | Medicine reminders – silent (the alarm rings separately) | |
-| `notify.stopAlarm` | Дууг унтраах | Stop sound | |
-| `notify.ringingBody` | Зөвхөн дууг унтраана. Уусан бол сануулга дээрх «Уусан»-ыг дарна уу. | This only stops the sound. If you took it, tap "Taken" on the reminder. | |
+| `notify.stopAlarm` | Дуу хаах | Stop sound | |
+| `notify.ringingBody` | «Дуу хаах» нь зөвхөн дууг зогсооно. Уусан бол «Уусан»-ыг дарна уу. | “Stop sound” only stops the sound. If you took it, tap “Taken”. | |
+| `notify.showMeds` | Эмийг харах | Show medicines | |
 | `notify.ringing` | Эмийн сануулга дуугарч байна | A medicine reminder is ringing | |
 | `notify.again` | Тэмдэглэгдээгүй: {title} | Not marked yet: {title} | |
 | `notify.againBody` | Уусан бол «Уусан»-ыг дарна уу. {body}. Эргэлзэж байвал шилжүүлэн суулгалтын багтайгаа холбогдоно уу. | If you took it, tap “Taken”. {body}. If unsure, contact your transplant team. | |
@@ -542,12 +546,12 @@ _Нийт 1063 текст._
 | `notify.ubTime` | {time} (Улаанбаатарын цагаар) | {time} (Ulaanbaatar time) | |
 | `reminders.title` | Сануулга | Reminders | |
 | `reminders.alarmSound` | Сэрүүлэг шиг чанга дуугаргах | Ring like an alarm | |
-| `reminders.alarmSoundHint` | Асаалттай үед эмийн цаг, 15 минутын дахин сануулга, «10 мин дараа» нь сэрүүлэг шиг 1 минут хүртэл дуугарч, чичирнэ — Android-д утас чимээгүй горимд байсан ч (утасны сэрүүлгийн дууны түвшнээр; «Сэрүүлэг ба сануулга» зөвшөөрөл хэрэгтэй). «Уусан», «Дууг унтраах» дарах эсвэл апп нээхэд зогсоно. Хоцорч ирсэн сануулга энгийн чанга мэдэгдлээр ирнэ. «Бүү саад бол» горим сэрүүлгийг хаасан бол дуугарахгүй; iPhone-д чимээгүй горимд дуугарахгүй. Унтраавал энгийн мэдэгдлийн дуугаар сануулна. | When on, dose times, the 15-minute repeat and "In 10 min" ring like an alarm for up to 1 minute and vibrate - on Android even in silent mode (at the phone's alarm volume; needs the "Alarms & reminders" permission). "Taken", "Stop sound" or opening the app stops it. A reminder that comes late uses the ordinary loud notification. Not when Do Not Disturb blocks alarms; on iPhone not in silent mode. When off, reminders use the normal notification sound. | |
+| `reminders.alarmSoundHint` | Асаалттай үед эмийн цаг, 15 минутын дахин сануулга, «10 мин дараа» нь сэрүүлэг шиг 1 минут хүртэл дуугарч, чичирнэ — Android-д утас чимээгүй горимд байсан ч (утасны сэрүүлгийн дууны түвшнээр; «Сэрүүлэг ба сануулга» зөвшөөрөл хэрэгтэй). «Уусан», «Дуу хаах» дарах эсвэл апп нээхэд зогсоно. Хоцорч ирсэн сануулга энгийн чанга мэдэгдлээр ирнэ. «Бүү саад бол» горим сэрүүлгийг хаасан бол дуугарахгүй; iPhone-д чимээгүй горимд дуугарахгүй. Унтраавал энгийн мэдэгдлийн дуугаар сануулна. | When on, dose times, the 15-minute repeat and "In 10 min" ring like an alarm for up to 1 minute and vibrate - on Android even in silent mode (at the phone's alarm volume; needs the "Alarms & reminders" permission). "Taken", "Stop sound" or opening the app stops it. A reminder that comes late uses the ordinary loud notification. Not when Do Not Disturb blocks alarms; on iPhone not in silent mode. When off, reminders use the normal notification sound. | |
 | `reminders.repeatHint` | Энэ тохиргооноос үл хамааран: энэ утсанд тэмдэглэгдээгүй тунг 15 минутын дараа нэг удаа дахин сануулна (сануулга яг цагтаа ирэх зөвшөөрөлгүй Android утсанд дараалал баталгаагүй тул дахин сануулахгүй). | Whatever this setting: a dose not marked on this phone is reminded once more 15 minutes later (not on Android phones without exact alarms, where the order is not sure). | |
 | `reminders.open` | Сануулга | Reminders | |
 | `reminders.openHint` | Түгжээтэй дэлгэц, цагийн бүс | Lock screen, time zone | |
 | `reminders.showNames` | Мэдэгдэлд эмийн нэрийг харуулах | Show medicine names in reminders | |
-| `reminders.showNamesHint` | Анхдагчаар унтраалттай: мэдэгдэлд зөвхөн «Эм уух цаг боллоо» гэж гарна. Асаавал утсыг тань харсан хүн эмийн нэрийг харж болно. | Off by default: reminders only say “Time for your medicine”. When on, anyone who sees your phone may see the medicine names. | |
+| `reminders.showNamesHint` | Мэдэгдэлд таны бүртгэсэн эм, тунг харуулна. Утсыг тань харсан хүн эмийн нэрийг харж болно; түгжээтэй дэлгэцэнд утасныхаа «эмзэг агуулгыг нуух» тохиргоогоор нууж болно. Унтраавал зөвхөн тунгийн тоо гарна (жишээ нь «2 тун»). | Reminders show the medicines and amounts you entered. Anyone who sees your phone may see the names; your phone's “hide sensitive content” setting can hide them on the lock screen. When off, they only show the number of doses (e.g. “2 doses”). | |
 | `reminders.zoneNow` | Сануулгын цагийн бүс: {zone} | Reminder time zone: {zone} | |
 | `reminders.zoneHome` | «Улаанбаатарын цагаар» гэж тохируулсан эмүүд үргэлж Улаанбаатарын цагаар сануулна. | Medicines set to “Ulaanbaatar time” always remind on Ulaanbaatar time. | |
 | `reminders.showDetails` | Товлолын сануулгад нэр, газрыг харуулах | Show the appointment's name and place in reminders | |
@@ -572,6 +576,8 @@ _Нийт 1063 текст._
 | `health.autostartOff` | Таны утсанд «Background autostart» (автоматаар эхлэх) тохиргоо LabTrack-д унтраалттай байж магадгүй. Тэгвэл утсаа дахин асаасны дараа (эсвэл апп-ыг хүчээр хаасны дараа) апп-аа нээх хүртэл эмийн сануулга ирэхгүй. Доорх товчоор нээж, LabTrack-ийг асаана уу. | “Background autostart” may be off for LabTrack on this phone. If so, medicine reminders stop after a restart (or after the app is force-stopped) until you open the app. Use the button below to turn it on. | |
 | `health.autostartOpen` | Background autostart нээх | Open Background autostart | |
 | `health.autostartDone` | Асаасан, дахин сануулахгүй | I turned it on, don’t remind me again | |
+| `health.lockXiaomi` | Xiaomi, Redmi, POCO: сэрүүлгийн дэлгэц түгжээтэй дэлгэцэн дээр гарахын тулд «Бусад зөвшөөрөл» (Other permissions) → «Түгжээтэй дэлгэцэнд харуулах» (Show on Lock screen)-ыг «Зөвшөөрөх» (Allow) болгоно уу. Үгүй бол дуу дуугарах боловч сэрүүлгийн дэлгэц түгжээний ард үлдэнэ (доорх товч). | Xiaomi, Redmi, POCO: for the alarm screen to show over the lock screen, open “Other permissions” → “Show on Lock screen” and set it to “Allow”. Otherwise the alarm rings but its screen stays behind the lock screen (button below). | |
+| `health.lockOpen` | Түгжээтэй дэлгэцийн зөвшөөрөл нээх | Open lock-screen permission | |
 | `health.batteryOppo` | Oppo / Realme: Тохиргоо → Апп → Апп удирдах → LabTrack → Батарейн хэрэглээ → «Арын дэвсгэрт ажиллахыг зөвшөөрөх» (Allow background activity). | Oppo / Realme: Settings → Apps → App management → LabTrack → Battery usage → “Allow background activity”. | |
 | `health.batteryOther` | Бусад утас: Тохиргоо → Апп → LabTrack → Батарей → хязгаарлалтгүй. | Other phones: Settings → Apps → LabTrack → Battery → unrestricted. | |
 | `health.openSettings` | Апп-ын тохиргоог нээх | Open the app's settings | |
@@ -780,7 +786,7 @@ _Нийт 1063 текст._
 
 ## Амин үзүүлэлт, эрүүл мэндийн бүртгэл
 
-Хянагч: эмч. Түлхүүр: `app.health` (168).
+Хянагч: эмч. Түлхүүр: `app.health` (169).
 
 | Түлхүүр | Монгол | English | Санал |
 |---|---|---|---|
@@ -801,8 +807,6 @@ _Нийт 1063 текст._
 | `add` | Нэмэх | Add | |
 | `save` | Хадгалах | Save | |
 | `delete` | Устгах | Delete | |
-| `deleteConfirm` | Энэ бичлэгийг устгах уу? Буцаах боломжгүй. | Delete this record? This cannot be undone. | |
-| `deleteYes` | Тийм, устгах | Yes, delete | |
 | `empty` | Одоогоор бичлэг алга. | Nothing recorded yet. | |
 | `notFound` | Бичлэг олдсонгүй. | Record not found. | |
 | `required` | Энэ талбарыг бөглөнө үү. | Fill in this field. | |
@@ -935,7 +939,7 @@ _Нийт 1063 текст._
 | `vital.chartBpLegend` | Тасралтгүй шугам, тойрог — дээд даралт; тасархай шугам, гурвалжин — доод даралт. | Solid line, circles: systolic; dashed line, triangles: diastolic. | |
 | `vital.chartPeriod` | Сүүлийн 90 хоногийн хэмжилт. Шээс, шингэний нэг удаагийн хэмжээг графикт оруулаагүй — жагсаалтад бий. | Readings of the last 90 days. One-off urine and fluid amounts are not charted - they are in the list. | |
 | `loadFailed` | Ачаалж чадсангүй | Could not load | |
-| `deleteTitle` | «{name}»-г устгах уу? | Delete “{name}”? | |
+| `deleteTitle` | «{name}»-г устгах | Delete “{name}” | |
 | `groups.care` | Шилжүүлэн суулгалт ба эмчилгээ | Transplant and care | |
 | `groups.health` | Эрүүл мэнд | Health | |
 | `groups.share` | Хуваалцах, эмчид үзүүлэх | Share with your doctor | |
@@ -952,6 +956,9 @@ _Нийт 1063 текст._
 | `nka.rowHint` | Мэдэгдэж буй харшилгүй | No known allergies | |
 | `nka.hintReadOnly` | Харшил бүртгээгүй нь харшилгүй гэсэн үг биш. | No allergy recorded does not mean no allergies. | |
 | `nka.confirmAction` | Батлах | Confirm | |
+| `deleteAsk` | «{name}»-г устгах уу? | Delete “{name}”? | |
+| `deleteConfirm` | Яаралтай карт, PDF, хуваалцсан линкээс ч хасагдана. Буцаах боломжгүй. | It also leaves the emergency card, the PDF and shared links. This cannot be undone. | |
+| `deleteYes` | Тийм, устгах | Yes, delete | |
 
 ## Амин үзүүлэлтийн алдааны мессеж (сахарын нэгж г.м.)
 
@@ -968,7 +975,7 @@ _Нийт 1063 текст._
 
 ## Яаралтай карт
 
-Хянагч: эмч. Түлхүүр: `app.emergency` (108).
+Хянагч: эмч. Түлхүүр: `app.emergency` (118).
 
 | Түлхүүр | Монгол | English | Санал |
 |---|---|---|---|
@@ -978,6 +985,16 @@ _Нийт 1063 текст._
 | `switchTo` | English | Монгол | |
 | `switchToLabel` | Show the card in English | Картыг монголоор харуулах | |
 | `introTransplant` | Би шилжүүлэн суулгалт хийлгэсэн. | I have had a transplant. | |
+| `introTransplantOf` | Би {organs} шилжүүлэн суулгуулсан. | I have had a transplant: {organs}. | |
+| `introOrgan.kidney` | бөөр | kidney | |
+| `introOrgan.liver` | элэг | liver | |
+| `introOrgan.heart` | зүрх | heart | |
+| `introOrgan.lung` | уушги | lung | |
+| `introOrgan.pancreas` | нойр булчирхай | pancreas | |
+| `introOrgan.kidney_pancreas` | бөөр ба нойр булчирхай | kidney and pancreas | |
+| `introOrgan.intestine` | гэдэс | intestine | |
+| `introOrgan.cornea` | эвэрлэг бүрхүүл | cornea | |
+| `introOrgan.hsct` | цусны үүдэл эс | blood stem cell (bone marrow) | |
 | `name` | Нэр | Name | |
 | `birthDate` | Төрсөн огноо | Date of birth | |
 | `transplants` | Шилжүүлэн суулгалт | Transplants | |
@@ -1161,4 +1178,26 @@ _Нийт 1063 текст._
 | `rangeFrom` | {from}-с хойших мэдээлэл | Records from {from} | |
 | `rangeTo` | {to} хүртэлх мэдээлэл | Records up to {to} | |
 | `notShared` | Энэ линкээр хуваалцаагүй хэсэг: {sections}. | Not shared by this link: {sections}. | |
+
+## Web нүүр хуудас (нийтэд нээлттэй: зориулалт, хил, аккаунт, эмчид)
+
+Хянагч: эмч, хуульч. Түлхүүр: `web.home` (15).
+
+| Түлхүүр | Монгол | English | Санал |
+|---|---|---|---|
+| `title` | LabTrack MN | LabTrack MN | |
+| `lead` | Эрхтэн шилжүүлэн суулгуулсан хүмүүст зориулсан гар утасны апп: шинжилгээний хариу, байнга уудаг эм, эмчилгээний түүхээ нэг дор цэгцэлж хадгална. | A phone app for organ transplant recipients: lab results, everyday medicines and treatment history kept in order, in one place. | |
+| `whatTitle` | Юу хийдэг вэ | What it does | |
+| `what.0` | Шинжилгээний хариуны зураг, PDF-ийг AI-аар уншуулж ноорог болгоно (алдаатай уншиж болно). Та утга бүрийг эх хариутай тулгаж баталсны дараа л хандлагын графикт орно. Гараар оруулж ч болно. | AI reads a photo or PDF of your lab report into a draft, which may contain mistakes. Only values you have checked against the original report and confirmed appear on the trend charts. You can also type results in yourself. | |
+| `what.1` | Эмчийн бичсэн эмийн тун, цагаа өөрөө бүртгэж, таны тохируулсан цагт сануулна. | Records your medicines with the doses and times your doctor prescribed, and reminds you at the times you set. | |
+| `what.2` | Шилжүүлэн суулгалт, эмчилгээ, хэмжилтийнхээ мэдээллийг хадгална. | Keeps your transplant, treatment and measurement records. | |
+| `what.3` | Эмчтэйгээ PIN кодтой, хугацаатай линкээр хуваалцана. | Shares them with your doctor through a time-limited link with a PIN. | |
+| `limitsTitle` | Анхаарах зүйл | Please note | |
+| `limits` | Апп оношилгоо, эмчилгээний зөвлөмж өгөхгүй, шинжилгээний хариуг тайлбарлахгүй, эмийн тун санал болгохгүй. Эмчилгээтэйгээ холбоотой шийдвэрийг эмчтэйгээ ярилцаж гаргана уу. Сануулга утасны тохиргооноос шалтгаалан ирэхгүй байж болно — эмээ уух цагаа зөвхөн үүнд найдаж бүү хянаарай. Яаралтай үед 103 руу залгана уу. | The app gives no diagnosis or treatment advice, does not interpret your results and never suggests a dose. Make decisions about your treatment with your doctor. Reminders may not arrive, depending on your phone's settings — do not rely on them alone. In an emergency, call 103. | |
+| `accessTitle` | Аккаунт хэрхэн авах вэ | How to get an account | |
+| `access` | Энэ бол хаалттай бүлгийн апп: аккаунтыг зөвхөн үйлчилгээний ажилтан үүсгэж, идэвхжүүлэх кодыг (QR эсвэл SMS) танд өгнө. Өөрөө бүртгүүлэх боломжгүй. | This is a closed-group app: accounts are created only by the service's staff, who give you an activation code (QR or SMS). There is no self sign-up. | |
+| `doctorTitle` | Өвчтөнөөс линк авсан эмчид | For doctors who received a link | |
+| `doctor` | Линкийг бүтнээр нь (таслахгүйгээр) нээгээд, өвчтөний тусад нь (жишээ нь амаар) өгсөн 6 оронтой PIN кодыг оруулна уу. Мэдээллийг өвчтөн өөрөө оруулсан эсвэл AI-аар уншуулаад өөрөө баталсан тул шийдвэр гаргахдаа эх хариутай тулгана уу. | Open the link in full (not cut off), then enter the 6-digit PIN the patient gave you separately (for example, by voice). The records were entered by the patient, or read by AI and confirmed by the patient — check them against the original report before any clinical decision. | |
+| `switchTo` | English | Монгол | |
+| `nav` | Хуулийн баримтууд | Legal documents | |
 
