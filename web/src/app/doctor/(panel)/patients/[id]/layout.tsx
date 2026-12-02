@@ -76,22 +76,34 @@ export default async function PatientChartLayout({
               </div>
             </div>
           </div>
-          <dl className="flex flex-col gap-1 text-[15px] text-white/80 md:text-right">
-            <div>
-              <dt className="sr-only">{t("lastResultLabel")}</dt>
-              <dd>
-                {lastResult ? t("lastResult", { date: formatDate(lastResult) }) : t("noResultYet")}
-              </dd>
-            </div>
-            <div>
-              <dt className="sr-only">{t("colAccess")}</dt>
-              <dd>
-                {patient.access_expires_at
-                  ? t("accessUntil", { date: formatDate(patient.access_expires_at) })
-                  : t("accessOpen")}
-              </dd>
-            </div>
-          </dl>
+          <div className="flex flex-col gap-3 md:items-end">
+            <a
+              href={`/doctor/patients/${id}/summary.pdf`}
+              download
+              className="inline-flex min-h-11 w-fit items-center gap-2 rounded-md bg-white px-4 text-[15px] font-medium text-ink hover:bg-graft-wash focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white print:hidden"
+            >
+              <span aria-hidden="true">⤓</span>
+              {t("pdf")}
+            </a>
+            <dl className="flex flex-col gap-1 text-[15px] text-white/80 md:text-right">
+              <div>
+                <dt className="sr-only">{t("lastResultLabel")}</dt>
+                <dd>
+                  {lastResult
+                    ? t("lastResult", { date: formatDate(lastResult) })
+                    : t("noResultYet")}
+                </dd>
+              </div>
+              <div>
+                <dt className="sr-only">{t("colAccess")}</dt>
+                <dd>
+                  {patient.access_expires_at
+                    ? t("accessUntil", { date: formatDate(patient.access_expires_at) })
+                    : t("accessOpen")}
+                </dd>
+              </div>
+            </dl>
+          </div>
         </div>
         <div className="mx-auto max-w-6xl px-4 sm:px-8 print:hidden">
           <ChartTabs patientId={id} />

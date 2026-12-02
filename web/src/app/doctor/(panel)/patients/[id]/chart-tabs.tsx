@@ -11,6 +11,7 @@ const TABS = [
   { slug: "/trends", key: "tabTrends" },
   { slug: "/timeline", key: "tabTimeline" },
   { slug: "/results", key: "tabResults" },
+  { slug: "/clinical", key: "tabClinical" },
 ] as const;
 
 /** The chart's sections along the foot of the identity band; the current one underlined. */

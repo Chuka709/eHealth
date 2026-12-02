@@ -139,6 +139,42 @@ test("password, then the phone's approval, opens the dashboard; sign-out ends it
   await page.locator('a[href*="/results/"]').first().click();
   await expect(page.getByRole("link", { name: "Бүх хариу" })).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "Утга (хэвлэснээр)" })).toBeVisible();
+  // W4: the summary PDF downloads; a note, a target and the steroid card - each undone after
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Хураангуй PDF" }).click();
+  expect((await download).suggestedFilename()).toBe("labtrack-summary.pdf");
+  await page.getByRole("link", { name: "Эмчийн хэсэг" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Эмчийн тэмдэглэл" })).toBeVisible();
+  const note = `E2E тэмдэглэл ${Date.now()}`;
+  await page.getByLabel("Шинэ тэмдэглэл").fill(note);
+  await page.getByRole("button", { name: "Тэмдэглэл нэмэх" }).click();
+  const item = page.getByRole("listitem").filter({ hasText: note });
+  await expect(item).toBeVisible();
+  await item.getByRole("button", { name: "Тэмдэглэлийг устгах" }).click();
+  await item.getByRole("button", { name: "Тэмдэглэлийг устгах" }).click();
+  await expect(page.getByText(note)).toHaveCount(0);
+
+  // a target is read back before it is saved (the save itself: backend test_clinicians)
+  await page.getByLabel(/Доод хязгаар/).fill("5");
+  await page.getByLabel(/Дээд хязгаар/).fill("8");
+  await page.getByRole("button", { name: "Шалгах" }).click();
+  await expect(page.getByText("Зорилтоо шалгана уу")).toBeVisible();
+  await expect(page.getByText(/доод 5, дээд 8/)).toBeVisible();
+  await page.getByRole("button", { name: "Засах" }).click();
+  await expect(page.getByText("Зорилтоо шалгана уу")).toHaveCount(0);
+
+  // H39: the NHS 2020 threshold is in view before a doctor marks the card
+  await expect(page.getByText(/NHS England/)).toBeVisible();
+  await page.getByRole("button", { name: "Яаралтай картад тэмдэглэх" }).click();
+  await page.getByRole("button", { name: "Тэмдэглэх", exact: true }).click();
+  await expect(page.getByText(/Ганбат \(эмч\) тэмдэглэсэн|Эмч .* тэмдэглэсэн/)).toBeVisible();
+  await page.getByRole("button", { name: "Тэмдэглэгээг арилгах" }).click();
+  await page.getByRole("button", { name: "Тэмдэглэгээг арилгах" }).last().click();
+  await expect(page.getByText("Тэмдэглээгүй.")).toBeVisible();
+  await expect(page.getByText(/Такролимусын түвшин/)).toBeVisible();
+  // H15: numbers only - the "no threshold, no verdict" line stands with them
+  await expect(page.getByText(/Зөвхөн тоо/)).toBeVisible();
+
   // a profile this doctor was not invited to is not found
   await page.goto("/doctor/patients/00000000-0000-4000-8000-000000000000");
   await expect(page.getByRole("heading", { level: 1, name: "Өвчтөн олдсонгүй" })).toBeVisible();

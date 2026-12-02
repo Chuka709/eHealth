@@ -16,8 +16,12 @@ type Value = components["schemas"]["ValueOut"];
  * Only confirmed results (rule 4); a section that could not be read says so instead of
  * looking empty (H17, H34).
  */
-export default async function PatientChart({ params }: PageProps<"/doctor/patients/[id]">) {
+export default async function PatientChart({
+  params,
+  searchParams,
+}: PageProps<"/doctor/patients/[id]">) {
   const { id } = await params;
+  const pdfFailed = (await searchParams).pdf === "failed";
   const t = await getTranslations("web.doctor");
   const tf = await getTranslations("app.upload.review.flags");
   const tm = await getTranslations("app.meds");
@@ -53,6 +57,7 @@ export default async function PatientChart({ params }: PageProps<"/doctor/patien
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8">
       <div className="flex min-w-0 flex-col gap-6">
+        {pdfFailed ? <Failed>{t("pdfFailed")}</Failed> : null}
         <p className="max-w-3xl text-[15px] leading-relaxed text-ink-soft">{ts("disclaimer")}</p>
 
         {!dashboard.data ? (

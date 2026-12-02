@@ -2461,7 +2461,12 @@
       "keyHigh": "Above / different",
       "keyLow": "Below the range",
       "keyCritical": "Critical",
-      "keyHollow": "No range, or a value printed with “<” or “>”"
+      "keyHollow": "No range, or a value printed with “<” or “>”",
+      "tabClinical": "Doctor's part",
+      "pdf": "Summary PDF",
+      "pdfFailed": "The PDF could not be made. Please try again.",
+      "check": "Check",
+      "edit": "Edit"
     }
   }
 }
