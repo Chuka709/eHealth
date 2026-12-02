@@ -128,6 +128,17 @@ test("password, then the phone's approval, opens the dashboard; sign-out ends it
   }
   await expect(page.getByText("Пенициллин")).toBeVisible();
   await expect(page.getByText(/үнэлгээ биш/)).toBeVisible();
+  // W3: trends draw the chosen test with every value in a table; the timeline and the
+  // results open; a report shows its rows as printed
+  await page.getByRole("link", { name: "Хандлага" }).click();
+  await expect(page.getByRole("img", { name: /хандлагын график/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Утгууд хүснэгтээр" })).toBeVisible();
+  await page.getByRole("link", { name: "Цагийн хэлхээс" }).click();
+  await expect(page.getByText(/Шилжүүлэн суулгалт: Бөөр/)).toBeVisible();
+  await page.getByRole("link", { name: "Шинжилгээний хариу", exact: true }).click();
+  await page.locator('a[href*="/results/"]').first().click();
+  await expect(page.getByRole("link", { name: "Бүх хариу" })).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "Утга (хэвлэснээр)" })).toBeVisible();
   // a profile this doctor was not invited to is not found
   await page.goto("/doctor/patients/00000000-0000-4000-8000-000000000000");
   await expect(page.getByRole("heading", { level: 1, name: "Өвчтөн олдсонгүй" })).toBeVisible();

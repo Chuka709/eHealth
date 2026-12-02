@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { cn } from "@/components/ui";
+import { FLAGS, flagTone } from "@/lib/flags";
 
 /**
  * The doctor's dashboard design system (docs/DESIGN_DOCTOR_WEB.md - "the doctor's chart").
@@ -166,5 +167,26 @@ export function SpecimenStrip({
         style={{ left: at(v) }}
       />
     </div>
+  );
+}
+
+/** The server's flag as a chip: tone + glyph + text (rules 5-6: never computed here). */
+const FLAG_CHIP: Record<string, ChipTone> = {
+  normal: "graft",
+  low: "specimen",
+  high: "specimen",
+  abnormal: "specimen",
+  critical_low: "allergy",
+  critical_high: "allergy",
+  no_reference: "quiet",
+};
+
+/** `flag` as the server sent it; `label` is its translated text for the same key. */
+export function FlagChip({ flag, label }: { flag: string; label: (key: string) => string }) {
+  const key = FLAGS.has(flag) ? flag : "no_reference";
+  return (
+    <Chip tone={FLAG_CHIP[key] ?? "quiet"} glyph={flagTone(key).glyph}>
+      {label(key)}
+    </Chip>
   );
 }
