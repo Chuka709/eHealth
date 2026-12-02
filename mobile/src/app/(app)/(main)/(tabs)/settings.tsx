@@ -13,6 +13,7 @@ import { signOut } from "@/features/auth/session";
 import { LOCK_AFTER_MINUTES } from "@/features/lock/biometric";
 import { useBiometricToggle } from "@/features/lock/use-biometric-toggle";
 import { useScreenshotToggle } from "@/features/lock/use-screenshot-toggle";
+import { useMe } from "@/features/me/use-me";
 import { usePalette } from "@/theme/use-palette";
 
 export default function SettingsScreen() {
@@ -21,6 +22,8 @@ export default function SettingsScreen() {
   const p = usePalette();
   const biometric = useBiometricToggle(t("lock.prompt"), t("settings.biometricDisablePrompt"));
   const screenshots = useScreenshotToggle(t("lock.prompt"));
+  // a registered doctor signs in on a computer with this phone (W1)
+  const doctor = useMe().data?.role === "doctor";
 
   // allowing needs a warning first; turning protection back on needs none
   const onScreenshots = (on: boolean) => {
@@ -98,6 +101,15 @@ export default function SettingsScreen() {
           onPress={() => router.push("/settings/devices")}
           testID="settings-devices"
         />
+        {doctor && (
+          <NavRow
+            icon="qrcode-scan"
+            label={t("webLogin.open")}
+            hint={t("webLogin.openHint")}
+            onPress={() => router.push("/settings/web-login" as never)}
+            testID="settings-web-login"
+          />
+        )}
       </NavGroup>
       <NavGroup title={t("settings.groups.privacy")}>
         <NavRow

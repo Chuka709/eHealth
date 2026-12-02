@@ -33,3 +33,6 @@
 1. Хоёр дахь хүчин зүйл — **утасны апп-аар QR батлах** (TOTP, SMS биш).
 2. Хугацаа — **бетагаас өмнө** (BETA-гийн нөхцөлд нэмэгдэнэ).
 3. PDF хураангуй — **татаж/хэвлэж болно, аудиттай** (өвчтөнд «хэн хэзээ» харагдана).
+
+## Явц
+- **W1 ✅ (2026.12.02):** migration 0050 (`web_logins`, 4 definer функц, web сессийн 15 мин/8 цаг), `/auth/web/{start,poll,peek,approve}`, `/auth/login` web-гүй; web `/doctor/login` (QR), `/doctor`, proxy-д сесс сунгах (нэг удаагийн rotation); апп Тохиргоо → «Компьютерт нэвтрэх» (зөвхөн эмч, биометр); demo `demo_doctor` (demo_kidney урьсан). Нотолгоо: backend web login 6 + RLS 3, web e2e 10/10, mobile jest; security review (High 0, Medium 2 засагдсан). Утсан дээр QR дэлгэцийг шалгах үлдсэн.

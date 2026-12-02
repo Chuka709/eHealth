@@ -28,6 +28,7 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "jsqr": "1.4.0",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^5.0.5"

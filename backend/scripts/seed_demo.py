@@ -39,7 +39,9 @@ from fuzz_api import BASE, COMPOSE, ROOT, _create_admin, require_local_target
 
 CREDENTIALS = ROOT / ".env.demo"
 UB = ZoneInfo("Asia/Ulaanbaatar")
-USERS = ("demo_kidney", "demo_liver", "demo_carer", "demo_parent", "demo_new")
+USERS = ("demo_kidney", "demo_liver", "demo_carer", "demo_parent", "demo_new", "demo_doctor")
+# registered doctors (role doctor): demo_kidney invites demo_doctor by name (W1/W2 web)
+DOCTORS = ("demo_doctor",)
 
 
 def _sql(query: str) -> str:
@@ -127,10 +129,12 @@ class Admin:
         admin.c, admin.h = c, {"Authorization": f"Bearer {session}"}
         return admin
 
-    def register(self, username: str, name: str) -> str | None:
+    def register(self, username: str, name: str, role: str = "user") -> str | None:
         """The account's id, or None if it already exists (kept as it is)."""
         r = self.c.post(
-            "/api/v1/admin/users", json={"username": username, "display_name": name}, headers=self.h
+            "/api/v1/admin/users",
+            json={"username": username, "display_name": name, "role": role},
+            headers=self.h,
         )
         if r.status_code == 409:  # noqa: PLR2004
             return None
@@ -217,7 +221,7 @@ class User:
 
 def _activate(c: httpx.Client, admin: Admin, username: str, name: str, password: str) -> bool:
     """True when the account was created now (its records are to be seeded)."""
-    uid = admin.register(username, name)
+    uid = admin.register(username, name, "doctor" if username in DOCTORS else "user")
     if uid is None:
         return False
     token = admin.activation_token(uid)
@@ -228,6 +232,17 @@ def _activate(c: httpx.Client, admin: Admin, username: str, name: str, password:
         )
     )
     return True
+
+
+def _invite_doctor(owner: User, doctor: User) -> None:
+    """demo_kidney shares the profile with demo_doctor by name, until revoked (7.1)."""
+    pid = owner.profile("Батболд Дорж")
+    owner.post(
+        f"/patients/{pid}/share-invitations",
+        {"username": "demo_doctor", "level": "doctor", "days": None},
+    )
+    for inv in doctor.get("/me/share-invitations"):
+        doctor.post("/me/share-invitations/respond", {"invitation_id": inv["id"], "accept": True})
 
 
 def _kidney(u: User) -> None:
@@ -492,6 +507,7 @@ def main() -> int:
             "demo_carer": "Сараа",
             "demo_parent": "Энхтуяа",
             "demo_new": "Шинэ хэрэглэгч",
+            "demo_doctor": "Ганбат (эмч)",
         }
         created = {u: _activate(c, admin, u, n, password) for u, n in names.items()}
         users = {u: User(c, u, password) for u in names}
@@ -520,6 +536,8 @@ def main() -> int:
                 f"/patients/{pid}/caregiver-alerts",
                 {"missed_dose_after_min": 30, "critical_result": False},
             )
+        if created["demo_doctor"] or created["demo_kidney"]:
+            _invite_doctor(users["demo_kidney"], users["demo_doctor"])
         if args.labs:
             owner = users["demo_kidney"]
             _lab_history(owner, owner.profile("Батболд Дорж"), args.labs)

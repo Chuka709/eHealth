@@ -1801,6 +1801,25 @@
       "dismiss": "Close",
       "undoHint": "Undo brings it back.",
       "failedOffline": "Could not delete — the entry is back. Check your connection and try again."
+    },
+    "webLogin": {
+      "open": "Sign in on a computer",
+      "openHint": "Scan the QR to approve a sign-in to the doctor's dashboard",
+      "title": "Sign in on a computer",
+      "scanHint": "Scan the QR code the computer shows after you enter your password.",
+      "scanInvalid": "This is not a LabTrack computer sign-in code.",
+      "checking": "Checking…",
+      "confirmTitle": "Sign in on this computer?",
+      "confirmBody": "A sign-in started on {browser} at {time} asks to use your account.",
+      "unknownBrowser": "Unknown browser",
+      "notYou": "If you are not signing in on a computer yourself right now, press “Cancel” and change your password.",
+      "approve": "Yes, sign in",
+      "cancel": "Cancel",
+      "scanAgain": "Scan again",
+      "done": "Signed in on the computer.",
+      "doneHint": "The computer's session ends after 15 minutes without activity or after 8 hours. You can sign it out any time from “Signed-in devices”.",
+      "close": "Close",
+      "notConfirmed": "Not approved: it was not confirmed with your fingerprint or face."
     }
   },
   "status": {
@@ -1849,7 +1868,9 @@
       "session_invalid": "Your sign-in has ended. Sign in again.",
       "session_not_found": "Device not found.",
       "account_reported": "You reported “I didn't ask for this”, so the account was locked and signed out everywhere.",
-      "deletion_pending": "Your account deletion request is pending, so it was signed out everywhere."
+      "deletion_pending": "Your account deletion request is pending, so it was signed out everywhere.",
+      "web_doctors_only": "Only doctors' accounts sign in on the web. Patients use the phone app.",
+      "web_login_invalid": "This sign-in code is not valid or has expired. Start again on the computer and scan the new QR code."
     },
     "caregiver": {
       "consent_required": "Before inviting, give the “Sharing with caregivers” consent.",
@@ -2324,6 +2345,26 @@
       "doctor": "Open the link in full (not cut off), then enter the 6-digit PIN the patient gave you separately (for example, by voice). The records were entered by the patient, or read by AI and confirmed by the patient — check them against the original report before any clinical decision.",
       "switchTo": "Монгол",
       "nav": "Legal documents"
+    },
+    "doctor": {
+      "title": "Doctor's dashboard",
+      "loginTitle": "Doctor sign-in",
+      "username": "Username",
+      "password": "Password",
+      "continue": "Continue",
+      "scanTitle": "Approve on your phone",
+      "scanSteps": "Open LabTrack on your phone and scan this code in Settings → “Sign in on a computer”. The app shows this computer and asks you to approve.",
+      "qrAlt": "Sign-in code to scan with the LabTrack phone app",
+      "waiting": "Waiting for approval on your phone…",
+      "until": "The code is valid until {time}.",
+      "codeEnded": "The code has expired or is no longer valid. Start again.",
+      "restart": "Start again",
+      "ended": "You were signed out (15 minutes idle or 8 hours passed). Please sign in again.",
+      "sharedComputer": "On a shared computer, always press “Sign out” when you finish.",
+      "signedInAs": "Signed in as {name}",
+      "patientsSoon": "The patients who invited you will be listed here (coming soon).",
+      "idle": "You are signed out after 15 minutes without activity.",
+      "signOut": "Sign out"
     }
   }
 }

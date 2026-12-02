@@ -119,6 +119,11 @@ EXECUTE_MATRIX: dict[str, set[str]] = {
         "share_transplants(text)",
         "share_vitals(text)",
         "share_session_scope(text)",
+        # a doctor's web sign-in (0050)
+        "web_login_start(uuid,text,text,text,inet)",
+        "web_login_peek(text)",
+        "web_login_approve(text,uuid)",
+        "web_login_finish(text,text,inet)",
     },
     "labtrack_admin": {
         "admin_cancel_deletion(uuid,text)",

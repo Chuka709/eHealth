@@ -18,6 +18,32 @@ const INVALID_COOLDOWN_MS = 2000;
 /** Camera QR scanner that accepts only LabTrack activation links. */
 export function ActivationQrScanner({ onToken }: { onToken: (token: string) => void }) {
   const t = useTranslations("app");
+  return (
+    <QrScanner
+      parse={parseActivationLink}
+      onCode={onToken}
+      hint={t("activate.scanHint")}
+      invalidText={t("activate.scanInvalid")}
+    />
+  );
+}
+
+/**
+ * A camera QR scanner that accepts only what `parse` recognises (anything else is said to be
+ * the wrong code, at most every 2 s); `onCode` runs once.
+ */
+export function QrScanner({
+  parse,
+  onCode,
+  hint,
+  invalidText,
+}: {
+  parse: (data: string) => string | null;
+  onCode: (code: string) => void;
+  hint: string;
+  invalidText: string;
+}) {
+  const t = useTranslations("app");
   const p = usePalette();
   const [permission, requestPermission] = useCameraPermissions();
   const [invalid, setInvalid] = useState(false);
@@ -51,7 +77,7 @@ export function ActivationQrScanner({ onToken }: { onToken: (token: string) => v
 
   return (
     <View style={styles.gap}>
-      <Paragraph>{t("activate.scanHint")}</Paragraph>
+      <Paragraph>{hint}</Paragraph>
       <View
         accessible
         accessibilityLabel={t("activate.cameraLabel")}
@@ -63,10 +89,10 @@ export function ActivationQrScanner({ onToken }: { onToken: (token: string) => v
           barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
           onBarcodeScanned={({ data }) => {
             if (done.current) return;
-            const token = parseActivationLink(data);
-            if (token) {
+            const code = parse(data);
+            if (code) {
               done.current = true;
-              onToken(token);
+              onCode(code);
               return;
             }
             const now = Date.now();
@@ -76,7 +102,7 @@ export function ActivationQrScanner({ onToken }: { onToken: (token: string) => v
           }}
         />
       </View>
-      {invalid && <FormMessage kind="error" text={t("activate.scanInvalid")} />}
+      {invalid && <FormMessage kind="error" text={invalidText} />}
       <Paragraph muted>{t("activate.noCamera")}</Paragraph>
     </View>
   );

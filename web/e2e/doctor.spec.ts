@@ -1,0 +1,117 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+
+import { type APIRequestContext, expect, type Page, request, test } from "@playwright/test";
+import jsQR from "jsqr";
+
+/**
+ * A doctor's web sign-in (W1, docs/DOCTOR_WEB_PLAN.md) on the seeded demo accounts
+ * (`just seed-demo`): password on the computer, approval from the phone app - played here by
+ * the API with the doctor's own phone session. The QR is decoded from the page's image, as a
+ * phone would; nothing secret is printed.
+ */
+
+const root = path.join(process.cwd(), "..");
+const demoFile = path.join(root, ".env.demo");
+
+function demoPassword(): string | null {
+  if (!existsSync(demoFile)) return null;
+  for (const line of readFileSync(demoFile, "utf8").split(/\r?\n/)) {
+    if (line.startsWith("DEMO_PASSWORD=")) return line.slice("DEMO_PASSWORD=".length);
+  }
+  return null;
+}
+
+const password = demoPassword() ?? "";
+let api: APIRequestContext;
+let phone: Record<string, string>;
+let phoneRefresh = "";
+
+test.beforeAll(async ({ baseURL }) => {
+  test.skip(!password, "needs the demo accounts (just seed-demo)");
+  api = await request.newContext({ baseURL });
+  const login = await api.post("/api/v1/auth/login", {
+    data: { username: "demo_doctor", password, platform: "android" },
+  });
+  expect(login.ok()).toBe(true);
+  const session = (await login.json()) as { access_token: string; refresh_token: string };
+  phone = { Authorization: `Bearer ${session.access_token}` };
+  phoneRefresh = session.refresh_token;
+});
+
+test.afterAll(async () => {
+  if (!api) return;
+  await api.post("/api/v1/auth/logout", { data: { refresh_token: phoneRefresh } });
+  await api.dispose();
+});
+
+async function signInWithPassword(page: Page, username: string, secret: string) {
+  await page.goto("/doctor/login");
+  await page.getByLabel("Хэрэглэгчийн нэр").fill(username);
+  await page.getByLabel("Нууц үг").fill(secret);
+  await page.getByRole("button", { name: "Үргэлжлүүлэх" }).click();
+}
+
+/** The QR as the phone would scan it: the page's image drawn and decoded (jsQR) in the page. */
+async function scanQr(page: Page): Promise<string> {
+  const image = page.getByRole("img", { name: /нэвтрэх код/ });
+  await expect(image).toBeVisible();
+  // pixels from the page (no script of the test's runs there: the CSP stays strict), decoded here
+  const pixels = await image.evaluate((img: HTMLImageElement) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 480;
+    canvas.height = 480;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return [];
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, 480, 480);
+    ctx.drawImage(img, 0, 0, 480, 480);
+    return Array.from(ctx.getImageData(0, 0, 480, 480).data);
+  });
+  const text = jsQR(Uint8ClampedArray.from(pixels), 480, 480)?.data ?? null;
+  expect(text).toMatch(/^labtrack-web-login:[A-Za-z0-9_-]{43}$/);
+  return (text ?? "").slice("labtrack-web-login:".length);
+}
+
+test("password, then the phone's approval, opens the dashboard; sign-out ends it", async ({
+  page,
+}) => {
+  await signInWithPassword(page, "demo_doctor", password);
+  const qr = await scanQr(page);
+  const peek = await api.post("/api/v1/auth/web/peek", { headers: phone, data: { qr } });
+  expect(peek.ok()).toBe(true);
+  expect(((await peek.json()) as { browser: string | null }).browser).toContain("Chrome");
+  const ok = await api.post("/api/v1/auth/web/approve", { headers: phone, data: { qr } });
+  expect(ok.status()).toBe(204);
+
+  await expect(page).toHaveURL(/\/doctor$/, { timeout: 15_000 });
+  await expect(page.getByText(/Ганбат \(эмч\) нэвтэрсэн/)).toBeVisible();
+  // a minute later the access cookie is gone: the proxy refreshes and the page still opens
+  await page.context().clearCookies({ name: "__Host-labtrack_doc_at" });
+  await page.goto("/doctor");
+  await expect(page.getByText(/Ганбат \(эмч\) нэвтэрсэн/)).toBeVisible();
+
+  await page.getByRole("button", { name: "Гарах" }).click();
+  await expect(page).toHaveURL(/\/doctor\/login$/);
+  await page.goto("/doctor");
+  await expect(page).toHaveURL(/\/doctor\/login/);
+});
+
+test("a password alone does not sign a doctor in", async ({ page }) => {
+  await signInWithPassword(page, "demo_doctor", password);
+  await scanQr(page);
+  await expect(page.getByText("Утаснаас батлахыг хүлээж байна…")).toBeVisible();
+  // without the phone nothing opens
+  await page.goto("/doctor");
+  await expect(page).toHaveURL(/\/doctor\/login/);
+});
+
+test("a patient account is told the web is for doctors", async ({ page }) => {
+  await signInWithPassword(page, "demo_kidney", password);
+  await expect(page.getByText(/зөвхөн эмчийн аккаунтаар/)).toBeVisible();
+});
+
+test("a wrong password says only that it is wrong", async ({ page }) => {
+  await signInWithPassword(page, "demo_doctor", "definitely not it");
+  await expect(page.getByText("Хэрэглэгчийн нэр эсвэл нууц үг буруу байна.")).toBeVisible();
+});

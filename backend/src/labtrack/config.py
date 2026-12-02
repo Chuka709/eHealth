@@ -56,6 +56,8 @@ class Settings(BaseSettings):
     # Requests per minute per client address (api/ratelimit.py).
     rate_login_per_minute: int = 20
     rate_refresh_per_minute: int = 60
+    # the web server asks every 2 s while the phone approves a sign-in (2 minutes at most)
+    rate_web_poll_per_minute: int = 90
     rate_activate_per_minute: int = 10
     # Per account (api/ratelimit.py per_user): the app registers its push token on start-up,
     # foreground and refresh, a few times an hour at most.

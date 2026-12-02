@@ -155,6 +155,9 @@ _ANONYMOUS = {
     "/api/v1/auth/activate",
     "/api/v1/auth/refresh",
     "/api/v1/auth/logout",
+    # a doctor's web sign-in before there is a session (0050); peek/approve need the phone's
+    "/api/v1/auth/web/start",
+    "/api/v1/auth/web/poll",
     # a share link's viewer has no account: the link's own session, never a user token (0041)
     "/api/v1/share/open",
     "/api/v1/share/profile",

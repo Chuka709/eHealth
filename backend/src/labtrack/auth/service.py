@@ -6,7 +6,7 @@ import ipaddress
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID
 
 import anyio
@@ -73,6 +73,27 @@ def _access(user_id: UUID, session_id: UUID, token_version: int, role: str) -> t
     )
 
 
+async def _password_ok(
+    db: AsyncSession, username: str, password: str, net: str | None, device_hash: str | None
+) -> Any:
+    """The account's lookup row when the password is right; a failure is recorded (and kept)
+    and answered the same for every reason."""
+    row = (
+        await db.execute(bound_text("select * from auth_login_lookup(:u)"), {"u": username})
+    ).one_or_none()
+    # Always run one argon2 verification so timing does not reveal whether the user exists.
+    ok = await run_hashing(verify_password, password, row.password_hash if row else None)
+    ok = ok and row is not None and row.account_status == "active"
+    if not ok or row is None:
+        await db.execute(
+            bound_text("select auth_record_failure('login', :u, cast(:ip as inet), :d, :t)"),
+            {"u": username, "ip": net, "d": device_hash, "t": device_hash is not None},
+        )
+        await db.commit()  # keep the failed attempt even though we raise
+        raise AppError(401, INVALID_CREDENTIALS)
+    return row
+
+
 async def login(
     db: AsyncSession,
     *,
@@ -116,20 +137,7 @@ async def login(
     if not decision.allowed:
         # Same for existing and unknown usernames (counts are keyed by the submitted name).
         raise AppError(429, "auth.locked", retry_after=decision.retry_after)
-
-    row = (
-        await db.execute(bound_text("select * from auth_login_lookup(:u)"), {"u": username})
-    ).one_or_none()
-    # Always run one argon2 verification so timing does not reveal whether the user exists.
-    ok = await run_hashing(verify_password, password, row.password_hash if row else None)
-    ok = ok and row is not None and row.account_status == "active"
-    if not ok or row is None:
-        await db.execute(
-            bound_text("select auth_record_failure('login', :u, cast(:ip as inet), :d, :t)"),
-            {"u": username, "ip": net, "d": device_hash if trusted else None, "t": trusted},
-        )
-        await db.commit()  # keep the failed attempt even though we raise
-        raise AppError(401, INVALID_CREDENTIALS)
+    row = await _password_ok(db, username, password, net, device_hash if trusted else None)
 
     refresh_raw, refresh_hash = new_opaque_token()
     # After a successful login this device becomes (or stays) trusted.
@@ -306,3 +314,98 @@ async def change_password(
             "device": sha256_hex(device_token) if device_token else None,
         },
     )
+
+
+# --- the doctor's web sign-in: password, then a QR approved in the phone app (0050) --------
+
+
+@dataclass(frozen=True)
+class WebStart:
+    qr: str  # shown on the computer as a QR code
+    poll: str  # kept by the web server: only it finishes the sign-in
+    expires_at: datetime
+
+
+async def web_login_start(
+    db: AsyncSession, *, username: str, password: str, browser: str | None, ip: str | None
+) -> WebStart:
+    """A doctor's password, checked and counted like the phone's (an untrusted device), then a
+    two-minute attempt waiting for the phone app."""
+    net = client_network(ip)
+    await db.execute(
+        bound_text("select pg_advisory_xact_lock(hashtext(lower(:u)))"), {"u": username}
+    )
+    counts = (
+        await db.execute(
+            bound_text("select * from auth_failure_counts('login', :u, cast(:ip as inet), :d, :w)"),
+            {"u": username, "ip": net, "d": None, "w": UNTRUSTED_WINDOW},
+        )
+    ).one()
+    decision = lockout_decision(
+        failures_username_ip=counts.by_username_ip,
+        failures_username_untrusted=counts.by_username_untrusted,
+        last_failure=counts.last_failure,
+        device_trusted=False,
+        now=datetime.now(UTC),
+    )
+    if not decision.allowed:
+        raise AppError(429, "auth.locked", retry_after=decision.retry_after)
+    row = await _password_ok(db, username, password, net, None)
+    if row.role != "doctor":
+        raise AppError(403, "auth.web_doctors_only")
+    qr, qr_hash = new_opaque_token()
+    poll, poll_hash = new_opaque_token()
+    expires_at = (
+        await db.execute(
+            bound_text("select web_login_start(:u, :q, :p, :b, cast(:ip as inet))"),
+            {"u": row.user_id, "q": qr_hash, "p": poll_hash, "b": browser, "ip": net},
+        )
+    ).scalar_one()
+    return WebStart(qr, poll, expires_at)
+
+
+@dataclass(frozen=True)
+class WebAttempt:
+    browser: str | None
+    created_at: datetime
+    expires_at: datetime
+
+
+async def web_login_peek(db: AsyncSession, *, qr: str) -> WebAttempt:
+    """What the phone shows before approving: only its own account's live attempt."""
+    row = (
+        await db.execute(bound_text("select * from web_login_peek(:q)"), {"q": sha256_hex(qr)})
+    ).one_or_none()
+    if row is None:
+        raise AppError(404, "auth.web_login_invalid")
+    return WebAttempt(row.browser, row.created_at, row.expires_at)
+
+
+async def web_login_approve(db: AsyncSession, *, qr: str, session_id: UUID) -> None:
+    ok = (
+        await db.execute(
+            bound_text("select web_login_approve(:q, :s)"),
+            {"q": sha256_hex(qr), "s": session_id},
+        )
+    ).scalar_one()
+    if not ok:
+        raise AppError(404, "auth.web_login_invalid")
+
+
+async def web_login_finish(db: AsyncSession, *, poll: str, ip: str | None) -> TokenPair | None:
+    """None while the phone has not approved; the web session's tokens once it has."""
+    refresh_raw, refresh_hash = new_opaque_token()
+    result = (
+        await db.execute(
+            bound_text("select * from web_login_finish(:p, :h, cast(:ip as inet))"),
+            {"p": sha256_hex(poll), "h": refresh_hash, "ip": client_network(ip)},
+        )
+    ).one()
+    if result.status == "pending":
+        return None
+    if result.status != "ok":
+        raise AppError(401, "auth.web_login_invalid")
+    access, expires_in = _access(
+        result.user_id, result.session_id, result.token_version, str(result.role)
+    )
+    return TokenPair(access, expires_in, refresh_raw)
