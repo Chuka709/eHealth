@@ -12,29 +12,11 @@ const read = (lang) =>
 const mn = read("mn");
 const en = read("en");
 
-// [section title, namespace, who reviews]
-const SECTIONS = [
-  ["Шинжилгээний хариу хянах (ноорог, тэмдэглэгээ, критик)", "app.upload.review", "лабын эмч"],
-  ["Нүүр: шинжилгээ, «Анхаарах»", "app.home.lab", "эмч, лабын эмч"],
-  ["Хандлагын график", "app.trends", "эмч, лабын эмч"],
-  ["Цагийн хэлхээс, харьцуулалт", "app.timeline", "эмч"],
-  ["Эмчийн зорилт, тэмдэглэл, такролимусын CV%", "app.clinician", "эмч"],
-  ["Эм, тун, сануулга, каталоггүй эмийн ангилал", "app.meds", "эмч"],
-  ["Асран хамгаалагч, тунгийн мэдэгдэл", "app.caregivers", "эмч"],
-  ["Мэдэгдлийн текст", "notification", "эмч"],
-  ["Шилжүүлэн суулгалт", "app.transplant", "эмч"],
-  ["Амин үзүүлэлт, эрүүл мэндийн бүртгэл", "app.health", "эмч"],
-  ["Амин үзүүлэлтийн алдааны мессеж (сахарын нэгж г.м.)", "error.vital", "эмч, лабын эмч"],
-  ["Яаралтай карт", "app.emergency", "эмч"],
-  ["Апп-ын тухай (зориулалт, хийдэггүй зүйлс)", "app.about", "эмч"],
-  ["Web-ээр хуваалцсан мэдээлэл (эмч харна)", "web.share", "эмч, лабын эмч"],
-  ["Web нүүр хуудас (нийтэд нээлттэй: зориулалт, хил, аккаунт, эмчид)", "web.home", "эмч, хуульч"],
-  [
-    "Эмчийн web самбар (нэвтрэх, хавтас, тэмдэглэл, зорилт, стероидын карт, CV%, PDF)",
-    "web.doctor",
-    "эмч, лабын эмч",
-  ],
-];
+// [section title, sheet name, namespace, reviewers] - shared with backend/scripts/review_workbooks.py;
+// the lawyer-only sections (consents, account deletion) are in the lawyer's workbook only
+const SECTIONS = JSON.parse(readFileSync(join(here, "clinical-sections.json"), "utf8"))
+  .sections.filter(([, , , who]) => who.some((w) => w !== "хуульч"))
+  .map(([title, , ns, who]) => [title, ns, who.join(", ")]);
 
 const at = (obj, path) => path.split(".").reduce((o, k) => (o == null ? o : o[k]), obj);
 const flat = (obj, prefix, out = []) => {
@@ -53,6 +35,8 @@ const lines = [
   "**Зорилго:** шилжүүлэн суулгалтын эмч + лабораторийн эмч апп-ын эмнэлзүйн текстийг нэг дор хянана (эмчийн шийдвэр 2026.11.18, ★). Одоогоор зөвхөн такролимусын CV%-ийн карт хянуулах хүртэл өвчтөнд нуугдсан; бусад текст апп-д харагдаж байгаа тул бетаг нээхээс өмнө хянагдсан байх ёстой (BETA B5).",
   "",
   "**Яаж:** мөр бүрийн «Санал» баганад «OK» эсвэл засварласан монгол текстийг бичнэ. `{n}`, `{date}` зэрэг нь апп-ын орлуулах утга — хэвээр үлдээнэ. Англи текст — лавлагаа.",
+  "",
+  "**Хянагчдад:** Excel хувилбар — `uv run backend/scripts/review_workbooks.py export` (`docs/review/`); бөглөсөн файлыг `... import`-оор буцааж оруулна.",
   "",
   "**Анхаар:** энэ файлыг `node packages/shared/scripts/clinical-texts.mjs` үүсгэдэг; хянуулж дууссаны дараа засварыг `packages/shared/messages/mn.json`-д оруулна. PDF хураангуйн текст (`backend/src/labtrack/summary_codes.py`) мөн эдгээр текстээс авдаг.",
   "",
