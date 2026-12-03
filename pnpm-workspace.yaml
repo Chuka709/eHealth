@@ -34,7 +34,7 @@ minimumReleaseAgeExclude:
   - expo-splash-screen@58.0.13 || 58.0.15
   - react-native-safe-area-context@5.11.1
   - jest-expo@58.0.14
-  - expo-notifications@58.1.8 || 58.1.10
+  - expo-notifications@58.1.8 || 58.1.10 || 58.1.11
   - expo-document-picker@58.0.5
   - '@expo/require-utils@58.0.6'
   - expo-crypto@58.0.9
