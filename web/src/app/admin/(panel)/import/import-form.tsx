@@ -13,12 +13,12 @@ function Problems({ problems }: { problems: Problem[] }) {
   const t = useTranslations();
   return (
     <div className="flex flex-col gap-2">
-      <h2 className="text-lg font-semibold">
+      <h2 className="text-[22px] font-semibold tracking-tight">
         {t("admin.import.problems", { count: problems.length })}
       </h2>
       <ul className="flex flex-col gap-1">
         {problems.map((p) => (
-          <li key={`${p.row}-${p.field}`} className="rounded bg-red-50 p-2 text-red-900">
+          <li key={`${p.row}-${p.field}`} className="rounded bg-allergy-wash p-2 text-allergy">
             <span aria-hidden="true">⚠ </span>
             {p.row === 0 ? t("admin.import.whole_file") : t("admin.import.row", { row: p.row })}:{" "}
             {t(`import.problem.${p.field}`)}
@@ -98,10 +98,10 @@ export function ImportForm() {
         <>
           {preview.problems.length > 0 ? <Problems problems={preview.problems} /> : null}
           <p>{t("admin.import.rows", { count: preview.rows.length })}</p>
-          <div className="max-h-96 overflow-auto rounded-lg border border-slate-300 bg-white">
+          <div className="max-h-96 overflow-auto rounded-lg border border-ink-line bg-white">
             <table className="w-full text-left text-sm">
               <caption className="sr-only">{t("admin.import.caption")}</caption>
-              <thead className="bg-slate-100">
+              <thead className="bg-sky">
                 <tr>
                   <th scope="col" className="p-2">
                     #
@@ -122,7 +122,7 @@ export function ImportForm() {
               </thead>
               <tbody>
                 {preview.rows.map((r) => (
-                  <tr key={r.row} className="border-t border-slate-200">
+                  <tr key={r.row} className="border-t border-ink-line">
                     <td className="p-2">{r.row}</td>
                     <td className="p-2">{r.username}</td>
                     <td className="p-2">{r.display_name}</td>

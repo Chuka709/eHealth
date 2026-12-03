@@ -1,3 +1,4 @@
+import bundledVersions from "@labtrack/shared/consent-versions.json";
 import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
 import { Alert, type AlertButton } from "react-native";
 
@@ -49,9 +50,9 @@ let given: Partial<Record<Kind, boolean>> = {};
 const consents = () =>
   KINDS.map((kind) => ({
     kind,
-    current_version: "draft-2026-10",
+    current_version: bundledVersions[kind],
     granted: given[kind] === true,
-    granted_version: given[kind] === undefined ? null : "draft-2026-10",
+    granted_version: given[kind] === undefined ? null : bundledVersions[kind],
     at: given[kind] ? "2026-10-01T02:00:00Z" : null,
     required: ["terms", "privacy", "sensitive_data"].includes(kind),
   }));
@@ -67,6 +68,21 @@ function route(extra: Record<string, Handler> = {}) {
     "POST /api/v1/auth/refresh": () =>
       json(200, { access_token: "a1", token_type: "bearer", expires_in: 900, refresh_token: "r1" }),
     "GET /api/v1/me/consents": () => json(200, consents()),
+    // the own profile exists: no transplant wizard (Phase 2.4)
+    "GET /api/v1/patients": () =>
+      json(200, [
+        {
+          id: "00000000-0000-4000-8000-000000000001",
+          relation: "self",
+          access_level: "owner",
+          full_name: "Бат",
+          birth_date: null,
+          sex: "unknown",
+          is_minor: false,
+          consent_required: false,
+          created_at: "2026-01-01T00:00:00Z",
+        },
+      ]),
     "POST /api/v1/me/consents": async (request) => {
       const body = (await request.clone().json()) as { items: { kind: Kind; granted: boolean }[] };
       for (const i of body.items) given[i.kind] = i.granted;
@@ -129,7 +145,7 @@ beforeEach(() => {
 const open = () => renderRouter("./src/app", { initialUrl: "/" });
 const openSettingsRow = async (testID: string) => {
   await open();
-  await fireEvent.press(await screen.findByRole("button", { name: "Тохиргоо" }));
+  await fireEvent.press(await screen.findByRole("button", { name: /^Тохиргоо, tab/ }));
   await fireEvent.press(await screen.findByTestId(testID));
 };
 
@@ -140,7 +156,7 @@ describe("admin changes on Home (docs/04 §1 step 5c)", () => {
         id: 7,
         kind: "admin_reset",
         title_key: "account.admin_reset",
-        created_at: "2026-11-02T04:15:00Z",
+        created_at: new Date(Date.now() - 5 * 86_400_000).toISOString(), // within the 30 days, any day
         read_at: null,
       },
     ];
@@ -150,7 +166,10 @@ describe("admin changes on Home (docs/04 §1 step 5c)", () => {
     await open();
     expect(await screen.findByText(/Таны аккаунтад админ өөрчлөлт хийсэн/)).toBeOnTheScreen();
     expect(
-      screen.getByText("Админ таны нууц үгийг сэргээх код олгосон — 2026.11.02 12:15"),
+      // the time it happened, in Ulaanbaatar time (the date moves with the test's clock)
+      screen.getByText(
+        /^Админ таны нууц үгийг сэргээх код олгосон — \d{4}\.\d{2}\.\d{2} \d{2}:\d{2}$/,
+      ),
     ).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Энэ миний хүсэлтээр болсон" }));
     await waitFor(() => expect(screen.queryByText(/админ өөрчлөлт хийсэн/)).toBeNull());
@@ -245,7 +264,7 @@ describe("consents in Settings", () => {
     confirm("Татах");
     expect(await screen.findByText(/доорх нөхцөлүүдийг уншаад зөвшөөрнө үү/)).toBeOnTheScreen();
     expect(bodies("POST /api/v1/me/consents")).toEqual([
-      { items: [{ kind: "terms", granted: false, version: "draft-2026-10" }] },
+      { items: [{ kind: "terms", granted: false, version: bundledVersions.terms }] },
     ]);
   });
 
@@ -255,8 +274,8 @@ describe("consents in Settings", () => {
     await waitFor(() => expect(calls("POST /api/v1/me/consents")).toHaveLength(1));
     expect(bodies("POST /api/v1/me/consents")[0]).toEqual({
       items: [
-        { kind: "ai_processing", granted: true, version: "draft-2026-10" },
-        { kind: "cross_border", granted: true, version: "draft-2026-10" },
+        { kind: "ai_processing", granted: true, version: bundledVersions.ai_processing },
+        { kind: "cross_border", granted: true, version: bundledVersions.cross_border },
       ],
     });
   });
@@ -314,8 +333,8 @@ test("the AI switch shows on while one part is still given, and off withdraws bo
   await waitFor(() => expect(calls("POST /api/v1/me/consents")).toHaveLength(1));
   expect(bodies("POST /api/v1/me/consents")[0]).toEqual({
     items: [
-      { kind: "ai_processing", granted: false, version: "draft-2026-10" },
-      { kind: "cross_border", granted: false, version: "draft-2026-10" },
+      { kind: "ai_processing", granted: false, version: bundledVersions.ai_processing },
+      { kind: "cross_border", granted: false, version: bundledVersions.cross_border },
     ],
   });
 });
@@ -358,4 +377,55 @@ test("a deletion learnt from a refresh shows the notice without a date", async (
   await open();
   expect(await screen.findByText("Устгах хүсэлтийг хүлээн авлаа")).toBeOnTheScreen();
   expect(screen.getByText(/хүсэлт гаргаснаас хойш 30 хоногийн дараа/)).toBeOnTheScreen();
+});
+
+test("About says what the app is for and never does (docs/09), with the support line", async () => {
+  await openSettingsRow("settings-about");
+  expect(await screen.findByRole("header", { name: "Энэ апп юу хийдэггүй вэ" })).toBeOnTheScreen();
+  expect(
+    screen.getByText(/Оношилгоо хийхгүй, эмчилгээ болон эмийн тун санал болгохгүй/),
+  ).toBeOnTheScreen();
+  expect(screen.getByText(/103 руу залгана уу/)).toBeOnTheScreen();
+  // reminders are never promised (H6, H18) nor caregiver alerts (H16)
+  expect(screen.getByText(/хоцорч эсвэл ирэхгүй байж болно/)).toBeOnTheScreen();
+  expect(screen.getByRole("button", { name: "103 руу залгах" })).toBeOnTheScreen();
+  // doctor sharing comes in Phase 7: not promised now
+  expect(screen.queryByText(/эмчтэйгээ хуваалцах/)).toBeNull();
+  // no privacy URL configured in tests: the button is hidden, never a dead link
+  expect(screen.queryByRole("button", { name: "Нууцлалын бодлого" })).toBeNull();
+});
+
+test("lab results: each file says how far it got; adding one asks whose result it is", async () => {
+  const doc = (id: string, status: string, extra: object = {}) => ({
+    id,
+    mime_type: "application/pdf",
+    size_bytes: 1000,
+    page_count: 2,
+    has_text_layer: true,
+    status,
+    error_code: null,
+    created_at: "2026-11-12T01:00:00Z",
+    ...extra,
+  });
+  route({
+    "GET /api/v1/patients/00000000-0000-4000-8000-000000000001/documents": () =>
+      json(200, [
+        doc("00000000-0000-4000-8000-0000000000d1", "uploaded"),
+        doc("00000000-0000-4000-8000-0000000000d2", "queued"),
+        doc("00000000-0000-4000-8000-0000000000d3", "rejected", { error_code: "infected" }),
+      ]),
+  });
+  await open();
+  await fireEvent.press(await screen.findByTestId("home-results"));
+  expect(await screen.findByText("Файлыг шалгаж байна")).toBeOnTheScreen();
+  expect(screen.getByText("Хүлээн авсан — уншихыг хүлээж байна")).toBeOnTheScreen();
+  expect(screen.getByText("Хүлээж аваагүй — өөр файл оруулна уу")).toBeOnTheScreen();
+  expect(screen.getByText("Файл аюулгүй биш тул хүлээж аваагүй.")).toBeOnTheScreen();
+  // the header "+" and the list's own button both open it (UX audit #3)
+  await fireEvent.press(screen.getAllByRole("button", { name: "Хариу оруулах" })[0]);
+  expect(await screen.findByText("Энэ профайлд нэмнэ: Бат")).toBeOnTheScreen();
+  // scans never go to the phone's photos (CLAUDE.md rule 8) - and the user is told
+  expect(screen.getByText(/зургийн санд хадгалагдахгүй/)).toBeOnTheScreen();
+  expect(screen.getByRole("button", { name: /^Скан хийх/ })).toBeOnTheScreen();
+  expect(screen.getByRole("button", { name: /^Файл \(PDF\)/ })).toBeOnTheScreen();
 });

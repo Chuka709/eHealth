@@ -29,7 +29,7 @@ export default async function LoginCardPage({ params }: PageProps<"/admin/users/
   });
   const src = `data:image/svg+xml;base64,${Buffer.from(qr).toString("base64")}`;
   return (
-    <article className="mx-auto flex w-[85.6mm] flex-col items-center gap-2 rounded-lg border border-slate-400 bg-white p-4 text-center print:border-slate-900">
+    <article className="mx-auto flex w-[85.6mm] flex-col items-center gap-2 rounded-lg border border-ink-field bg-white p-4 text-center print:border-ink">
       <h1 className="text-base font-bold">{t("title")}</h1>
       {/* biome-ignore lint/performance/noImgElement: a data: URL QR */}
       <img src={src} alt={t("download")} width={140} height={140} />
@@ -39,7 +39,7 @@ export default async function LoginCardPage({ params }: PageProps<"/admin/users/
       {ORG_SUPPORT_PHONE ? (
         <p className="text-sm">{t("support", { phone: ORG_SUPPORT_PHONE })}</p>
       ) : null}
-      <p className="text-xs text-slate-700">{t("note")}</p>
+      <p className="text-xs text-ink-soft">{t("note")}</p>
       <PrintButton label={t("print_button")} />
     </article>
   );

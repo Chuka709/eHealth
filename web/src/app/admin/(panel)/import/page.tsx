@@ -8,7 +8,7 @@ export default async function ImportPage() {
   const t = await getTranslations("admin.import");
   return (
     <>
-      <h1 className="text-2xl font-bold">{t("title")}</h1>
+      <h1 className="text-[32px] font-semibold leading-tight tracking-tight">{t("title")}</h1>
       <Alert tone="info">{t("hint")}</Alert>
       <ImportForm />
     </>

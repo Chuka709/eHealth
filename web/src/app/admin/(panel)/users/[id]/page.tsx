@@ -40,17 +40,19 @@ export default async function UserDetailPage({ params }: PageProps<"/admin/users
     <>
       <Link
         href="/admin/users"
-        className="inline-flex min-h-11 items-center self-start text-blue-800 underline"
+        className="inline-flex min-h-11 items-center self-start text-graft underline"
       >
         {t("detail.back")}
       </Link>
       <header className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-bold">{user.display_name}</h1>
-        <span className="text-slate-700">@{user.username}</span>
+        <h1 className="text-[32px] font-semibold leading-tight tracking-tight">
+          {user.display_name}
+        </h1>
+        <span className="text-ink-soft">@{user.username}</span>
         <span>{t(`role.${user.role}`)}</span>
         <StatusBadge status={user.account_status} deletionPending={deleting} />
       </header>
-      <ul className="flex flex-col gap-1 text-slate-800">
+      <ul className="flex flex-col gap-1 text-ink">
         <li>
           {user.phone_last4
             ? t("detail.phone_last4", { last4: user.phone_last4 })
@@ -93,7 +95,7 @@ export default async function UserDetailPage({ params }: PageProps<"/admin/users
               />
               <Link
                 href={`/admin/users/${user.id}/card`}
-                className="inline-flex min-h-11 items-center self-start text-blue-800 underline"
+                className="inline-flex min-h-11 items-center self-start text-graft underline"
               >
                 {t("card.print")}
               </Link>

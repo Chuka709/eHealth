@@ -1,4 +1,5 @@
-import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
+import bundledVersions from "@labtrack/shared/consent-versions.json";
+import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
 import { Alert } from "react-native";
 
 import { clearAccessToken, setStatus } from "@/features/auth/session-store";
@@ -52,11 +53,14 @@ type Kind = "terms" | "privacy" | "sensitive_data" | "ai_processing" | "cross_bo
 const KINDS: Kind[] = ["terms", "privacy", "sensitive_data", "ai_processing", "cross_border"];
 const isRequired = (kind: Kind) => ["terms", "privacy", "sensitive_data"].includes(kind);
 /** Consent states as the server reports them; `given` maps kind → version last given. */
-const states = (given: Partial<Record<Kind, string>> = {}, current = "draft-2026-10") =>
+/** The versions this app carries: what the server reports as current unless a test says otherwise. */
+const bundled = (kind: Kind) => bundledVersions[kind];
+const givenNow = (...kinds: Kind[]) => Object.fromEntries(kinds.map((k) => [k, bundled(k)]));
+const states = (given: Partial<Record<Kind, string>> = {}, current?: string) =>
   KINDS.map((kind) => ({
     kind,
-    current_version: current,
-    granted: given[kind] === current,
+    current_version: current ?? bundled(kind),
+    granted: given[kind] === (current ?? bundled(kind)),
     granted_version: given[kind] ?? null,
     at: given[kind] ? "2026-10-01T00:00:00Z" : null,
     required: isRequired(kind),
@@ -70,6 +74,20 @@ function route(extra: Record<string, Handler> = {}) {
     "/api/v1/auth/refresh": tokens,
     "/api/v1/healthz": () => json(200, { status: "ok" }),
     "/api/v1/me": () => json(200, { locale: "mn" }),
+    "/api/v1/patients": () =>
+      json(200, [
+        {
+          id: "00000000-0000-4000-8000-000000000001",
+          relation: "self",
+          access_level: "owner",
+          full_name: "Бат",
+          birth_date: null,
+          sex: "unknown",
+          is_minor: false,
+          consent_required: false,
+          created_at: "2026-01-01T00:00:00Z",
+        },
+      ]),
     "/api/v1/me/notifications": () => json(200, []),
     "/api/v1/me/consents": async (request) => {
       if (request.method === "GET") return json(200, consentState);
@@ -130,9 +148,9 @@ test("a new user must give the three required consents before anything else", as
   expect(posted).toEqual([
     {
       items: [
-        { kind: "terms", granted: true, version: "draft-2026-10" },
-        { kind: "privacy", granted: true, version: "draft-2026-10" },
-        { kind: "sensitive_data", granted: true, version: "draft-2026-10" },
+        { kind: "terms", granted: true, version: bundled("terms") },
+        { kind: "privacy", granted: true, version: bundled("privacy") },
+        { kind: "sensitive_data", granted: true, version: bundled("sensitive_data") },
       ],
     },
   ]);
@@ -145,18 +163,67 @@ test("the AI consent sends both processing and transfer abroad", async () => {
   await screen.findByText("Аппыг хурдан, аюулгүй нээх");
   const items = (posted[0] as { items: { kind: string; granted: boolean }[] }).items;
   expect(items.filter((i) => i.kind === "ai_processing" || i.kind === "cross_border")).toEqual([
-    { kind: "ai_processing", granted: true, version: "draft-2026-10" },
-    { kind: "cross_border", granted: true, version: "draft-2026-10" },
+    { kind: "ai_processing", granted: true, version: bundled("ai_processing") },
+    { kind: "cross_border", granted: true, version: bundled("cross_border") },
   ]);
 });
 
 test("a changed text version asks again and says why", async () => {
-  consentState = states(
-    { terms: "draft-2026-09", privacy: "draft-2026-09", sensitive_data: "draft-2026-09" },
-    "draft-2026-10",
-  );
+  consentState = states({
+    terms: "draft-2026-09",
+    privacy: "draft-2026-09",
+    sensitive_data: "draft-2026-09",
+  });
   await app();
   expect(await screen.findByText(/Нөхцөл шинэчлэгдсэн/)).toBeOnTheScreen();
+});
+
+test("a saved consent state the server no longer accepts brings the consent screen back (H35)", async () => {
+  // a cold start: the encrypted cache restored the last state (all given, older text)
+  const old = "draft-2026-09";
+  queryClient.setQueryData(
+    ["me", "consents"],
+    states({ terms: old, privacy: old, sensitive_data: old }, old),
+    { updatedAt: 0 },
+  );
+  consentState = states({ terms: old, privacy: old, sensitive_data: old });
+  await app();
+  expect(await screen.findByText(/Нөхцөл шинэчлэгдсэн/)).toBeOnTheScreen();
+});
+
+test("a saved consent state withdrawn elsewhere: the consents screen, the saved records dropped (H35)", async () => {
+  queryClient.setQueryData(
+    ["me", "consents"],
+    states(givenNow("terms", "privacy", "sensitive_data")),
+    { updatedAt: 0 },
+  );
+  // a saved health record, as the encrypted cache restores it
+  queryClient
+    .getQueryCache()
+    .build(queryClient, { queryKey: ["patients"], meta: { persist: true } });
+  queryClient.setQueryData(["patients"], [], { updatedAt: 0 });
+  consentState = states(givenNow("privacy", "sensitive_data")); // terms withdrawn on the web
+  await app();
+  expect(await screen.findByText(/доорх нөхцөлүүдийг уншаад зөвшөөрнө үү/)).toBeOnTheScreen();
+  await waitFor(() => expect(queryClient.getQueryData(["patients"])).toBeUndefined());
+});
+
+test("only a saved consent state and no server: closed as before, never Home (H35)", async () => {
+  queryClient.setQueryData(
+    ["me", "consents"],
+    states(givenNow("terms", "privacy", "sensitive_data")),
+    { updatedAt: 0 },
+  );
+  route({
+    "/api/v1/me/consents": () => {
+      throw new TypeError("Network request failed");
+    },
+  });
+  await app();
+  expect(
+    await screen.findByRole("button", { name: /Дахин оролдох/ }, { timeout: 15000 }),
+  ).toBeOnTheScreen();
+  expect(screen.queryByTestId("home-screen")).toBeNull();
 });
 
 test("declining explains why the app cannot be used and offers sign-out", async () => {
@@ -169,7 +236,7 @@ test("declining explains why the app cannot be used and offers sign-out", async 
 });
 
 test("a newer text on the server than in this app: update first, never consent", async () => {
-  consentState = states({}, "draft-2026-11");
+  consentState = states({}, "draft-2099-01");
   await app();
   expect(await screen.findByText(/аппаа шинэчилнэ үү/)).toBeOnTheScreen();
   expect(screen.queryByTestId("consent-terms")).toBeNull();
@@ -180,7 +247,7 @@ test("a version changed while answering: nothing is assumed, the app asks for an
   route({
     "/api/v1/me/consents": async (request) => {
       if (request.method === "GET") return json(200, consentState);
-      consentState = states({}, "draft-2026-11"); // the server moved on meanwhile
+      consentState = states({}, "draft-2099-01"); // the server moved on meanwhile
       return json(409, { code: "consent.version_outdated", message_key: "x" });
     },
   });
@@ -199,18 +266,14 @@ test("pressing continue too early marks each missing required consent", async ()
 
 describe("biometric offer", () => {
   beforeEach(() => {
-    consentState = states({
-      terms: "draft-2026-10",
-      privacy: "draft-2026-10",
-      sensitive_data: "draft-2026-10",
-    });
+    consentState = states(givenNow("terms", "privacy", "sensitive_data"));
   });
 
   test("enable creates the biometric-bound unlock key, proves it opens, then opens the app", async () => {
     const SecureStore = jest.requireMock<{ setItemAsync: jest.Mock }>("expo-secure-store");
     await app();
     await fireEvent.press(await screen.findByRole("button", { name: "Биометрээр түгжих" }));
-    expect(await screen.findByText("Системийн төлөв")).toBeOnTheScreen();
+    expect(await screen.findByTestId("home-screen")).toBeOnTheScreen();
     expect(mockStore.get("lt.biometric")).toBe("on");
     expect(mockStore.get("lt.unlock_gate")).toBe("1");
     expect(SecureStore.setItemAsync).toHaveBeenCalledWith(
@@ -232,14 +295,14 @@ describe("biometric offer", () => {
   test("not now is remembered", async () => {
     await app();
     await fireEvent.press(await screen.findByRole("button", { name: "Одоо биш" }));
-    expect(await screen.findByText("Системийн төлөв")).toBeOnTheScreen();
+    expect(await screen.findByTestId("home-screen")).toBeOnTheScreen();
     expect(mockStore.get("lt.biometric")).toBe("off");
   });
 
   test("phones without enrolled biometrics are not asked", async () => {
     mockBio.enrolled = false;
     await app();
-    expect(await screen.findByText("Системийн төлөв")).toBeOnTheScreen();
+    expect(await screen.findByTestId("home-screen")).toBeOnTheScreen();
   });
 
   test("signing out forgets the choice (it belongs to the user, not the phone)", async () => {
@@ -247,13 +310,27 @@ describe("biometric offer", () => {
     route({
       "/api/v1/auth/logout": () => new Response(null, { status: 204 }),
       "/api/v1/me": () => json(200, { locale: "mn" }),
+      "/api/v1/patients": () =>
+        json(200, [
+          {
+            id: "00000000-0000-4000-8000-000000000001",
+            relation: "self",
+            access_level: "owner",
+            full_name: "Бат",
+            birth_date: null,
+            sex: "unknown",
+            is_minor: false,
+            consent_required: false,
+            created_at: "2026-01-01T00:00:00Z",
+          },
+        ]),
     });
     // Sign-out lives in Settings and asks first: confirm the dialog.
     const alert = jest.spyOn(Alert, "alert").mockImplementation((_t, _m, buttons) => {
       buttons?.find((b) => b.style === "destructive")?.onPress?.();
     });
     await app();
-    await fireEvent.press(await screen.findByRole("button", { name: "Тохиргоо" }));
+    await fireEvent.press(await screen.findByRole("button", { name: /^Тохиргоо, tab/ }));
     await fireEvent.press(await screen.findByRole("button", { name: "Гарах" }));
     expect(await screen.findByText("LabTrack MN-д тавтай морил")).toBeOnTheScreen();
     expect(mockStore.has("lt.biometric")).toBe(false);

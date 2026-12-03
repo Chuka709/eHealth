@@ -1,21 +1,35 @@
 @import "tailwindcss";
 
+/* Light only: every page is designed on the sky ground with ink text (docs/DESIGN_DOCTOR_WEB.md,
+   now the whole web's system). The template's dark override painted the space below a short page
+   black under a light card. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f2f5f8; /* sky */
+  --foreground: #14213d; /* ink */
+  color-scheme: light;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-noto);
+  --font-sans: var(--font-golos), var(--font-noto);
+  --font-chart: var(--font-golos);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* The web's colours (docs/DESIGN_DOCTOR_WEB.md): ink, sky, graft, specimen, allergy. */
+@theme {
+  --color-ink: #14213d;
+  --color-ink-soft: #3d4a63;
+  --color-ink-line: #d5dbe5;
+  --color-ink-wash: #e4e9f2; /* "low": its own wash, never the graft green of "normal" */
+  --color-ink-field: #7b869c; /* a form field's edge: 3.5:1 on white */
+  --color-sky: #f2f5f8;
+  --color-graft: #0e6e62;
+  --color-graft-wash: #dcefeb;
+  --color-specimen: #9a5507;
+  --color-specimen-wash: #fdf3e1;
+  --color-allergy: #b42318;
+  --color-allergy-wash: #fdecea;
 }
 
 body {
@@ -24,6 +38,6 @@ body {
 }
 
 a:focus-visible {
-  outline: 2px solid #1d4ed8;
+  outline: 2px solid #0e6e62;
   outline-offset: 2px;
 }

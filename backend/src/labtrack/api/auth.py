@@ -10,7 +10,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstra
 
 from labtrack.api.deps import AnonymousDb, Claims, UserDb, client_ip, presented_credentials
 from labtrack.api.errors import AppError, ErrorBody
-from labtrack.api.ratelimit import per_ip
+from labtrack.api.ratelimit import per_ip, per_user
 from labtrack.auth import service
 from labtrack.config import get_settings
 from labtrack.core.text import clean_device_label
@@ -25,6 +25,8 @@ OpaqueToken = Annotated[str, StringConstraints(min_length=20, max_length=200)]
 _ERRORS: dict[int | str, dict[str, object]] = {
     400: {"model": ErrorBody},
     401: {"model": ErrorBody},
+    403: {"model": ErrorBody},
+    404: {"model": ErrorBody},
     422: {"model": ErrorBody},
     429: {"model": ErrorBody},
 }
@@ -40,7 +42,8 @@ class LoginRequest(_Strict):
     device_name: Annotated[
         str | None, StringConstraints(max_length=200), AfterValidator(clean_device_label)
     ] = None
-    platform: Literal["ios", "android", "web"]
+    # a web session needs the phone app's approval too (/auth/web/*, 0050): never a password alone
+    platform: Literal["ios", "android"]
     device_token: OpaqueToken | None = None
 
 
@@ -188,4 +191,105 @@ async def revoke_session(session_id: UUID, claims: Claims, db: UserDb) -> Respon
     ).scalar_one_or_none()
     if not revoked:
         raise AppError(404, "auth.session_not_found")
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# --- a doctor's web sign-in (W1, 0050): password here, approval in the phone app -----------
+
+# Only names from a fixed list (web/src/lib/server/doctor.ts browserLabel): the phone shows it,
+# so no caller-chosen text ("Your hospital PC") can pose as the doctor's computer (review W1).
+Browser = Annotated[
+    str | None,
+    StringConstraints(
+        pattern=r"^(?:(?:Chrome|Edge|Firefox|Safari)(?:, (?:Windows|macOS|Linux|Android|iOS))?"
+        r"|Windows|macOS|Linux|Android|iOS)$"
+    ),
+]
+
+
+class WebStartRequest(_Strict):
+    username: Username
+    password: Password
+    browser: Browser = None  # a label for the phone to show ("Chrome, Windows")
+
+
+class WebStartResponse(BaseModel):
+    qr: str  # shown as a QR code: it lets only this account's phone app approve
+    poll: str  # kept by the web server (httpOnly cookie): only it finishes the sign-in
+    expires_at: datetime
+
+
+class WebPollRequest(_Strict):
+    poll: OpaqueToken
+
+
+class WebPollResponse(BaseModel):
+    status: Literal["pending", "ok"]
+    tokens: TokenResponse | None = None
+
+
+class WebQrRequest(_Strict):
+    qr: OpaqueToken
+
+
+class WebAttemptOut(BaseModel):
+    browser: str | None
+    created_at: datetime
+    expires_at: datetime
+    network: str | None  # the address the attempt came from (as Caddy saw it)
+
+
+@router.post(
+    "/web/start",
+    response_model=WebStartResponse,
+    responses=_ERRORS,
+    dependencies=[Depends(per_ip("login", lambda: get_settings().rate_login_per_minute))],
+)
+async def web_start(body: WebStartRequest, request: Request, db: AnonymousDb) -> WebStartResponse:
+    started = await service.web_login_start(
+        db,
+        username=body.username,
+        password=body.password,
+        browser=body.browser,
+        ip=client_ip(request),
+    )
+    return WebStartResponse(qr=started.qr, poll=started.poll, expires_at=started.expires_at)
+
+
+@router.post(
+    "/web/poll",
+    response_model=WebPollResponse,
+    responses=_ERRORS,
+    dependencies=[Depends(per_ip("web_poll", lambda: get_settings().rate_web_poll_per_minute))],
+)
+async def web_poll(body: WebPollRequest, request: Request, db: AnonymousDb) -> WebPollResponse:
+    pair = await service.web_login_finish(db, poll=body.poll, ip=client_ip(request))
+    if pair is None:
+        return WebPollResponse(status="pending")
+    return WebPollResponse(status="ok", tokens=_tokens(pair))
+
+
+@router.post(
+    "/web/peek",
+    response_model=WebAttemptOut,
+    responses=_ERRORS,
+    dependencies=[Depends(per_user("web_approve", lambda: get_settings().rate_login_per_minute))],
+)
+async def web_peek(body: WebQrRequest, db: UserDb) -> WebAttemptOut:
+    """The phone app, after scanning: which computer asks to sign in as me (or 404)."""
+    a = await service.web_login_peek(db, qr=body.qr)
+    return WebAttemptOut(
+        browser=a.browser, created_at=a.created_at, expires_at=a.expires_at, network=a.network
+    )
+
+
+@router.post(
+    "/web/approve",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses=_ERRORS,
+    dependencies=[Depends(per_user("web_approve", lambda: get_settings().rate_login_per_minute))],
+)
+async def web_approve(body: WebQrRequest, claims: Claims, db: UserDb) -> Response:
+    """The phone app approves with its own (phone) session; the database checks both."""
+    await service.web_login_approve(db, qr=body.qr, session_id=claims.session_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

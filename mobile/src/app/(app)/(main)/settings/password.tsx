@@ -18,6 +18,7 @@ import {
   passwordScore,
 } from "@/features/auth/password-strength";
 import { useChangePassword } from "@/features/auth/use-change-password";
+import { useAlwaysProtected } from "@/features/lock/privacy";
 import { ApiError, useErrorText } from "@/lib/use-error-text";
 
 const schema = z
@@ -32,6 +33,7 @@ const schema = z
   .refine((v) => v.next === v.confirm, { path: ["confirm"], message: "mismatch" });
 
 export default function ChangePasswordScreen() {
+  useAlwaysProtected("password"); // a password on screen: never captured
   const t = useTranslations();
   const errorText = useErrorText();
   const change = useChangePassword();

@@ -1,0 +1,5 @@
+{
+  "_comment": "How far ahead of its time a dose may be recorded. The server enforces it (backend api/records.py IntakeIn: _EARLY and the 2-day skip); the app hides what the server would refuse (DEVICE_TEST 38). backend/tests/unit/test_recording_window.py keeps the two equal.",
+  "taken_early_minutes": 180,
+  "skipped_early_minutes": 2880
+}

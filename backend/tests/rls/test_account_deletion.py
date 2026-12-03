@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from labtrack.core.envelope import EnvelopeError, field_aad, parse
 from labtrack.db.sql import bound_text
-from labtrack.keys import get_key_provider
+from labtrack.keys import KeyProvider, get_key_provider
 from labtrack.user_keys import DbUserKeyStore, decrypt_user_field
 from labtrack.worker.maintenance import run_daily
 
@@ -210,10 +210,10 @@ async def test_purge_shreds_every_copy_of_the_users_encrypted_fields(
     async with as_user(admin_engine, admin) as conn:
         await conn.execute(bound_text("select admin_reveal_phone(:u)"), {"u": user})
         store = DbUserKeyStore(AsyncSession(bind=conn), provider)
-        assert await decrypt_user_field(store, provider, user, backup_copy, aad) == "99112233"
+        assert await decrypt_user_field(store, user, backup_copy, aad) == "99112233"
         # sealed under one user's key, it never decrypts as somebody else's field
         with pytest.raises(EnvelopeError):
-            await decrypt_user_field(store, provider, uuid4(), backup_copy, aad)
+            await decrypt_user_field(store, uuid4(), backup_copy, aad)
     await _request(app_engine, user)
     await _age(owner_engine, user, 31)
     result = await run_daily(os.environ["TEST_MAINT_DATABASE_URL"])
@@ -227,14 +227,14 @@ async def test_purge_shreds_every_copy_of_the_users_encrypted_fields(
         )
     # with the key gone, a copy of the ciphertext is noise (no KEK fallback)
     with pytest.raises(EnvelopeError):
-        await decrypt_user_field(_NoKeys(), provider, user, backup_copy, aad)
+        await decrypt_user_field(_NoKeys(), user, backup_copy, aad)
 
 
 class _NoKeys:
-    async def get(self, user_id: UUID) -> bytes | None:
+    async def provider(self, user_id: UUID) -> KeyProvider | None:
         return None
 
-    async def create(self, user_id: UUID) -> bytes:
+    async def create(self, user_id: UUID) -> KeyProvider:
         raise AssertionError
 
 
@@ -329,6 +329,15 @@ async def test_one_failing_account_does_not_stop_the_purge(
 ) -> None:
     stuck, fine = await make_user(owner_engine), await make_user(owner_engine)
     other = await make_user(owner_engine)
+    marker = uuid4().hex[:12]  # a version only the stuck account's consent has
+    async with as_user(app_engine, stuck) as conn:
+        await conn.execute(
+            bound_text(
+                "insert into consents (user_id, kind, version, granted)"
+                " values (app_user_id(), 'terms', :v, true)"
+            ),
+            {"v": marker},
+        )
     for u in (stuck, fine):
         await _request(app_engine, u)
         await _age(owner_engine, u, 40 if u == stuck else 31)
@@ -347,6 +356,12 @@ async def test_one_failing_account_does_not_stop_the_purge(
         "select 1 from audit_logs where action = 'security.purge_failed' and target_user_id = :u",
         u=stuck,
     )
+    # the failed account's consents were not archived: rolled back with the rest, so the next
+    # attempt archives them once (Q15)
+    assert not await _exists(
+        owner_engine, "select 1 from consent_archive where version = :v", v=marker
+    )
+    assert await _exists(owner_engine, "select 1 from consents where version = :v", v=marker)
 
 
 async def test_every_reference_to_users_is_purge_safe(owner_engine: AsyncEngine) -> None:
@@ -397,3 +412,90 @@ async def test_old_login_records_are_removed(
             conn, bound_text("select count(*) from auth_attempts where username = :n"), {"n": name}
         )
     assert left == 1
+
+
+async def test_purge_keeps_the_consents_anonymised_for_three_years(
+    owner_engine: AsyncEngine, app_engine: AsyncEngine, maint_engine: AsyncEngine
+) -> None:
+    """Q15 (0053): a purged account's consents stay as proof of lawful processing - without the
+    user, under one random number per account - and go three years after the purge."""
+    leaving = await make_user(owner_engine)
+    child = await make_patient(app_engine, leaving, minor=True)
+    async with as_user(app_engine, leaving) as conn:
+        await conn.execute(
+            bound_text(
+                "insert into consents (user_id, patient_id, kind, version, granted) values"
+                " (app_user_id(), null, 'terms', '3', true),"
+                " (app_user_id(), null, 'research', '1', false),"
+                " (app_user_id(), :c, 'sensitive_data', '2', true)"
+            ),
+            {"c": child},
+        )
+    await _request(app_engine, leaving)
+    await _age(owner_engine, leaving, 31)
+    assert leaving in await _purge(maint_engine)
+
+    async with owner_engine.connect() as conn:
+        rows = (
+            await conn.execute(
+                bound_text(
+                    "select subject_ref, kind, version, granted, for_profile, given_on,"
+                    " archived_on, pg_typeof(given_on)::text as day_type from consent_archive"
+                    " where archived_on >= current_date - 1"
+                    " and kind in ('terms','research','sensitive_data') order by kind"
+                )
+            )
+        ).all()
+    mine = [r for r in rows if r.kind == "research" and r.version == "1" and not r.granted]
+    assert mine, rows
+    ref = mine[0].subject_ref
+    assert ref != leaving
+    # days, never times: an exact time would line up with the account's audit rows
+    assert mine[0].day_type == "date"
+    assert {
+        (r.kind, r.version, r.granted, r.for_profile) for r in rows if r.subject_ref == ref
+    } == {
+        ("terms", "3", True, False),
+        ("research", "1", False, False),
+        ("sensitive_data", "2", True, True),  # the child's, without the profile
+    }
+
+    # no one but the owner (the purge) and, for old rows only, the worker may touch it
+    with pytest.raises(DBAPIError, match="permission denied"):
+        async with as_user(app_engine, leaving) as conn:
+            await conn.execute(bound_text("select 1 from consent_archive"))
+    async with maint_engine.connect() as conn:
+        with pytest.raises(DBAPIError, match="permission denied"):
+            await conn.execute(bound_text("select kind from consent_archive"))
+    async with maint_engine.connect() as conn, conn.begin():
+        gone = (
+            await conn.execute(
+                bound_text("delete from consent_archive where archived_on >= current_date - 1")
+            )
+        ).rowcount
+    assert gone == 0  # newer than three years: invisible to the worker
+
+    async with owner_engine.connect() as conn, conn.begin():
+        await conn.execute(
+            bound_text(
+                "update consent_archive set archived_on = current_date - interval '3 years 1 day'"
+                " where subject_ref = :r and kind = 'terms'"
+            ),
+            {"r": ref},
+        )
+    result = await run_daily(os.environ["TEST_MAINT_DATABASE_URL"])
+    assert result.consent_records_removed >= 1
+    async with owner_engine.connect() as conn:
+        left = (
+            (
+                await conn.execute(
+                    bound_text(
+                        "select kind from consent_archive where subject_ref = :r order by kind"
+                    ),
+                    {"r": ref},
+                )
+            )
+            .scalars()
+            .all()
+        )
+    assert left == ["research", "sensitive_data"]

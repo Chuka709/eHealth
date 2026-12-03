@@ -22,7 +22,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
       }
     >
       <NextIntlClientProvider>
-        <div className="flex min-h-full flex-col bg-slate-50 text-slate-900 [color-scheme:light]">
+        <div className="flex min-h-full flex-col bg-sky text-ink [color-scheme:light]">
           {children}
         </div>
       </NextIntlClientProvider>

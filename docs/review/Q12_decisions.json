@@ -1,0 +1,3827 @@
+{
+  "_comment": "Q12 decisions taken with the user and their experts, question by question (2026.12.03). Legal answers here; text decisions under 'texts' (key -> {decision, text?, comment?}).",
+  "legal": {
+    "policy_texts": "Хангалттай — текстийг хэвээр батална; [ ] хэсгийг компани бөглөнө.",
+    "Q15_consent_records": "Нэргүйжүүлж хадгална — зөвшөөрлийн төрөл, хувилбар, өгсөн/татсан огноо нэргүй дугаартай. Хугацаа: 3 жил.",
+    "Q11_hosting": "Монголд + гадаад нөөц — үндсэн нь Монголд, шифрлэсэн нөөц гадаадад; нууцлалын бодлогын хадгалах хэсэгт тусгана (тусдаа зөвшөөрөл авахгүй).",
+    "Q68_medical_device": "Тооцогдохгүй — одоогийн байдлаар үргэлжлүүлнэ; өвчтөнд тооцоолсон үзүүлэлт нэмэхээс өмнө дахин үнэлнэ.",
+    "data_controller": "Компани ганцаараа — татсан PDF-ийг эмч өөрийн ажлын нууцлалын үүргээр хариуцна (нөхцөлд бичсэн).",
+    "cv_card_patient": "Нуусан хэвээр — зөвхөн эмчид; хуульчийн дахин үнэлгээний дараа өвчтөнд."
+  },
+  "texts": {
+    "app.upload.review.range": {
+      "decision": "OK",
+      "comment": "Нэр томъёо «Лавлах хэмжээ» хэвээр (апп даяар)"
+    },
+    "app.upload.review.critical": {
+      "decision": "OK",
+      "comment": "Нэр томъёо «Критик хязгаар» хэвээр (апп даяар)"
+    },
+    "app.upload.review.criticalBanner": {
+      "decision": "OK"
+    },
+    "app.upload.review.sampleTime.why": {
+      "decision": "OK"
+    },
+    "app.upload.review.title": {
+      "decision": "OK"
+    },
+    "app.upload.review.open": {
+      "decision": "OK"
+    },
+    "app.upload.review.draftNotice": {
+      "decision": "OK"
+    },
+    "app.upload.review.byAi": {
+      "decision": "OK"
+    },
+    "app.upload.review.nameMismatch": {
+      "decision": "OK"
+    },
+    "app.upload.review.empty": {
+      "decision": "OK"
+    },
+    "app.upload.review.untitled": {
+      "decision": "OK"
+    },
+    "app.upload.review.collected": {
+      "decision": "OK"
+    },
+    "app.upload.review.dateUnknown": {
+      "decision": "OK"
+    },
+    "app.upload.review.noRange": {
+      "decision": "OK"
+    },
+    "app.upload.review.check": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.not_in_source": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.implausible": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.ref_suspicious": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.flag_mismatch": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.unknown_unit": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.unknown_test": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.date_future": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.date_old": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.date_ambiguous": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.name_mismatch": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.possible_duplicate": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.large_delta": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.low_confidence": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.name_missing": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.date_missing": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.date_inconsistent": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.unit_missing": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.truncated": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.other": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.possible_critical": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.critical_unreadable": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.critical_inside_reference": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.no_conversion": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.ref_not_used": {
+      "decision": "OK"
+    },
+    "app.upload.review.issues.critical_edited": {
+      "decision": "OK"
+    },
+    "app.upload.review.draftLabel": {
+      "decision": "OK"
+    },
+    "app.upload.review.nameMissing": {
+      "decision": "OK"
+    },
+    "app.upload.review.openCount": {
+      "decision": "OK"
+    },
+    "app.upload.review.confirm": {
+      "decision": "OK"
+    },
+    "app.upload.review.confirmHint": {
+      "decision": "OK"
+    },
+    "app.upload.review.confirmed": {
+      "decision": "OK"
+    },
+    "app.upload.review.rejected": {
+      "decision": "OK"
+    },
+    "app.upload.review.reject": {
+      "decision": "OK"
+    },
+    "app.upload.review.rejectConfirm": {
+      "decision": "OK"
+    },
+    "app.upload.review.rejectCritical": {
+      "decision": "OK"
+    },
+    "app.upload.review.matches": {
+      "decision": "OK"
+    },
+    "app.upload.review.matchesLabel": {
+      "decision": "OK"
+    },
+    "app.upload.review.accepted": {
+      "decision": "OK"
+    },
+    "app.upload.review.edit": {
+      "decision": "OK"
+    },
+    "app.upload.review.addRow": {
+      "decision": "OK"
+    },
+    "app.upload.review.deleteRow": {
+      "decision": "OK"
+    },
+    "app.upload.review.deleteConfirm": {
+      "decision": "OK"
+    },
+    "app.upload.review.deleteCritical": {
+      "decision": "OK"
+    },
+    "app.upload.review.correctedFrom": {
+      "decision": "OK"
+    },
+    "app.upload.review.typed": {
+      "decision": "OK"
+    },
+    "app.upload.review.lastDose": {
+      "decision": "OK"
+    },
+    "app.upload.review.lastDoseExtra": {
+      "decision": "OK"
+    },
+    "app.upload.review.lastDoseUnknown": {
+      "decision": "OK"
+    },
+    "app.upload.review.dateTitle": {
+      "decision": "OK"
+    },
+    "app.upload.review.dateNeeded": {
+      "decision": "OK"
+    },
+    "app.upload.review.precision": {
+      "decision": "OK"
+    },
+    "app.upload.review.precisionDay": {
+      "decision": "OK"
+    },
+    "app.upload.review.precisionMinute": {
+      "decision": "OK"
+    },
+    "app.upload.review.date": {
+      "decision": "OK"
+    },
+    "app.upload.review.time": {
+      "decision": "OK"
+    },
+    "app.upload.review.saveDate": {
+      "decision": "OK"
+    },
+    "app.upload.review.nameConfirm": {
+      "decision": "OK"
+    },
+    "app.upload.review.wrongProfile": {
+      "decision": "OK"
+    },
+    "app.upload.review.moveTo": {
+      "decision": "OK"
+    },
+    "app.upload.review.move": {
+      "decision": "OK"
+    },
+    "app.upload.review.noOtherProfile": {
+      "decision": "OK"
+    },
+    "app.upload.review.testPick": {
+      "decision": "OK"
+    },
+    "app.upload.review.testNone": {
+      "decision": "OK"
+    },
+    "app.upload.review.value": {
+      "decision": "OK"
+    },
+    "app.upload.review.unit": {
+      "decision": "OK"
+    },
+    "app.upload.review.ref": {
+      "decision": "OK"
+    },
+    "app.upload.review.criticalField": {
+      "decision": "OK"
+    },
+    "app.upload.review.name": {
+      "decision": "OK"
+    },
+    "app.upload.review.save": {
+      "decision": "OK"
+    },
+    "app.upload.review.rowTitle": {
+      "decision": "OK"
+    },
+    "app.upload.review.newRowTitle": {
+      "decision": "OK"
+    },
+    "app.upload.review.newTitle": {
+      "decision": "OK"
+    },
+    "app.upload.review.newHint": {
+      "decision": "OK"
+    },
+    "app.upload.review.addAnother": {
+      "decision": "OK"
+    },
+    "app.upload.review.removeRow": {
+      "decision": "OK"
+    },
+    "app.upload.review.create": {
+      "decision": "OK"
+    },
+    "app.upload.review.typeIn": {
+      "decision": "OK"
+    },
+    "app.upload.review.lab": {
+      "decision": "OK"
+    },
+    "app.upload.review.required": {
+      "decision": "OK"
+    },
+    "app.upload.review.flags.normal": {
+      "decision": "OK"
+    },
+    "app.upload.review.flags.low": {
+      "decision": "OK"
+    },
+    "app.upload.review.flags.high": {
+      "decision": "OK"
+    },
+    "app.upload.review.flags.critical_low": {
+      "decision": "OK"
+    },
+    "app.upload.review.flags.critical_high": {
+      "decision": "OK"
+    },
+    "app.upload.review.flags.abnormal": {
+      "decision": "OK"
+    },
+    "app.upload.review.flags.no_reference": {
+      "decision": "OK"
+    },
+    "app.upload.review.flags.unknown": {
+      "decision": "OK"
+    },
+    "app.upload.review.cancel": {
+      "decision": "OK"
+    },
+    "app.upload.review.call103": {
+      "decision": "OK"
+    },
+    "app.upload.review.moveConfirm": {
+      "decision": "OK"
+    },
+    "app.upload.review.possibleCritical": {
+      "decision": "OK"
+    },
+    "app.upload.review.typedNotice": {
+      "decision": "OK"
+    },
+    "app.upload.review.retype.label": {
+      "decision": "OK"
+    },
+    "app.upload.review.retype.hint": {
+      "decision": "OK"
+    },
+    "app.upload.review.retype.confirm": {
+      "decision": "OK"
+    },
+    "app.upload.review.retype.hidden": {
+      "decision": "OK"
+    },
+    "app.upload.review.collectedByUserShort": {
+      "decision": "OK"
+    },
+    "app.upload.review.collectedByUser": {
+      "decision": "OK"
+    },
+    "app.upload.review.sampleTime.add": {
+      "decision": "OK"
+    },
+    "app.upload.review.sampleTime.time": {
+      "decision": "OK"
+    },
+    "app.upload.review.sampleTime.save": {
+      "decision": "OK"
+    },
+    "app.home.lab.attention": {
+      "decision": "Засах",
+      "text": "Лавлах хэмжээнээс гадуур эсвэл лаборатори тэмдэглэсэн"
+    },
+    "error.vital.glucose_unit": {
+      "decision": "Засах",
+      "text": "Сахарыг ммоль/л-ээр оруулна уу (жишээ нь 5,6). Таны хэмжигч мг/дл харуулдаг бол тоог 18-д хувааж, таслалаас хойш нэг оронтойгоор оруулна уу (жишээ нь 100 мг/дл ≈ 5,6 ммоль/л).",
+      "comment": "Хөрвүүлэх арга заах (хэрэглэгчийн сонголт); medical-reviewer шалгана · medical-reviewer засвар (2026.12.03)"
+    },
+    "app.home.lab.loading": {
+      "decision": "OK"
+    },
+    "app.home.lab.attentionHint": {
+      "decision": "Засах",
+      "text": "Сүүлийн 90 хоногийн хариунаас хариу дээрх лавлах хэмжээнээс гадуур, эсвэл лаборатори тэмдэглэсэн утгууд. Хариугаа эмчтэйгээ ярилцана уу.",
+      "comment": "medical-reviewer засвар (2026.12.03)"
+    },
+    "app.home.lab.cards": {
+      "decision": "OK"
+    },
+    "app.home.lab.noDefaults": {
+      "decision": "OK"
+    },
+    "app.home.lab.noneChosen": {
+      "decision": "OK"
+    },
+    "app.home.lab.edit": {
+      "decision": "OK"
+    },
+    "app.home.lab.noValue": {
+      "decision": "OK"
+    },
+    "app.home.lab.range": {
+      "decision": "OK"
+    },
+    "app.home.lab.noRange": {
+      "decision": "OK"
+    },
+    "app.home.lab.change": {
+      "decision": "OK"
+    },
+    "app.home.lab.checkSource": {
+      "decision": "OK"
+    },
+    "app.home.lab.openTrend": {
+      "decision": "OK"
+    },
+    "app.home.lab.criticalHelp": {
+      "decision": "OK"
+    },
+    "app.home.lab.defaultsNote": {
+      "decision": "OK"
+    },
+    "app.home.lab.stale": {
+      "decision": "OK"
+    },
+    "app.home.lab.changeOtherLab": {
+      "decision": "OK"
+    },
+    "app.trends.title": {
+      "decision": "OK"
+    },
+    "app.trends.search": {
+      "decision": "OK"
+    },
+    "app.trends.empty": {
+      "decision": "OK"
+    },
+    "app.trends.noMatch": {
+      "decision": "OK"
+    },
+    "app.trends.count": {
+      "decision": "OK"
+    },
+    "app.trends.period": {
+      "decision": "OK"
+    },
+    "app.trends.periods.3m": {
+      "decision": "OK"
+    },
+    "app.trends.periods.6m": {
+      "decision": "OK"
+    },
+    "app.trends.periods.1y": {
+      "decision": "OK"
+    },
+    "app.trends.periods.5y": {
+      "decision": "OK"
+    },
+    "app.trends.periods.all": {
+      "decision": "OK"
+    },
+    "app.trends.axis": {
+      "decision": "OK"
+    },
+    "app.trends.axes.date": {
+      "decision": "OK"
+    },
+    "app.trends.axes.days": {
+      "decision": "OK"
+    },
+    "app.trends.daysApprox": {
+      "decision": "OK"
+    },
+    "app.trends.chartLabel": {
+      "decision": "OK"
+    },
+    "app.trends.howToRead": {
+      "decision": "OK"
+    },
+    "app.trends.legend": {
+      "decision": "OK"
+    },
+    "app.trends.legendDose": {
+      "decision": "OK"
+    },
+    "app.trends.doseNote": {
+      "decision": "OK"
+    },
+    "app.trends.aroundTransplant": {
+      "decision": "OK"
+    },
+    "app.trends.daysAfter": {
+      "decision": "OK"
+    },
+    "app.trends.daysBefore": {
+      "decision": "OK"
+    },
+    "app.trends.values": {
+      "decision": "OK"
+    },
+    "app.trends.openSource": {
+      "decision": "OK"
+    },
+    "app.trends.lab": {
+      "decision": "OK"
+    },
+    "app.trends.printedName": {
+      "decision": "OK"
+    },
+    "app.trends.truncated": {
+      "decision": "OK"
+    },
+    "app.trends.noValues": {
+      "decision": "OK"
+    },
+    "app.trends.doses": {
+      "decision": "OK"
+    },
+    "app.trends.doseStep": {
+      "decision": "OK"
+    },
+    "app.trends.doseStepWeekly": {
+      "decision": "OK"
+    },
+    "app.trends.doseNone": {
+      "decision": "OK"
+    },
+    "app.trends.dosePlanned": {
+      "decision": "OK"
+    },
+    "app.trends.seriesLabels.value": {
+      "decision": "OK"
+    },
+    "app.trends.seriesLabels.refLow": {
+      "decision": "OK"
+    },
+    "app.trends.seriesLabels.refHigh": {
+      "decision": "OK"
+    },
+    "app.trends.seriesLabels.criticalLow": {
+      "decision": "OK"
+    },
+    "app.trends.seriesLabels.criticalHigh": {
+      "decision": "OK"
+    },
+    "app.trends.seriesLabels.dose": {
+      "decision": "OK"
+    },
+    "app.trends.seriesLabels.days": {
+      "decision": "OK"
+    },
+    "app.trends.doseNotDrawn": {
+      "decision": "OK"
+    },
+    "app.trends.daysAfterApprox": {
+      "decision": "OK"
+    },
+    "app.trends.daysBeforeApprox": {
+      "decision": "OK"
+    },
+    "app.trends.notDrawn": {
+      "decision": "OK"
+    },
+    "app.trends.noProfile": {
+      "decision": "OK"
+    },
+    "error.vital.not_found": {
+      "decision": "OK"
+    },
+    "error.vital.implausible": {
+      "decision": "OK"
+    },
+    "error.vital.format": {
+      "decision": "OK"
+    },
+    "error.vital.too_many": {
+      "decision": "OK"
+    },
+    "error.vital.bp_order": {
+      "decision": "OK"
+    },
+    "app.timeline.flagged": {
+      "decision": "Засах",
+      "text": "Лавлах хэмжээнээс гадуур: {flagged} / {count}"
+    },
+    "app.timeline.graft": {
+      "decision": "Засах",
+      "text": "Шилжүүлсэн эрхтний төлөв: {status}",
+      "comment": "Нэр томъёо: graft = «шилжүүлсэн эрхтэн»"
+    },
+    "app.timeline.title": {
+      "decision": "OK"
+    },
+    "app.timeline.rowHint": {
+      "decision": "OK"
+    },
+    "app.timeline.show": {
+      "decision": "OK"
+    },
+    "app.timeline.groups.transplant": {
+      "decision": "OK"
+    },
+    "app.timeline.groups.medication": {
+      "decision": "OK"
+    },
+    "app.timeline.groups.event": {
+      "decision": "OK"
+    },
+    "app.timeline.groups.report": {
+      "decision": "OK"
+    },
+    "app.timeline.lab": {
+      "decision": "OK"
+    },
+    "app.timeline.allLabs": {
+      "decision": "OK"
+    },
+    "app.timeline.noneShown": {
+      "decision": "OK"
+    },
+    "app.timeline.empty": {
+      "decision": "OK"
+    },
+    "app.timeline.month": {
+      "decision": "OK"
+    },
+    "app.timeline.year": {
+      "decision": "OK"
+    },
+    "app.timeline.dayYear": {
+      "decision": "OK"
+    },
+    "app.timeline.dayMonth": {
+      "decision": "OK"
+    },
+    "app.timeline.planned": {
+      "decision": "OK"
+    },
+    "app.timeline.transplant": {
+      "decision": "OK"
+    },
+    "app.timeline.started": {
+      "decision": "OK"
+    },
+    "app.timeline.stopped": {
+      "decision": "OK"
+    },
+    "app.timeline.changed": {
+      "decision": "OK"
+    },
+    "app.timeline.until": {
+      "decision": "OK"
+    },
+    "app.timeline.report": {
+      "decision": "OK"
+    },
+    "app.timeline.results": {
+      "decision": "OK"
+    },
+    "app.timeline.unflagged": {
+      "decision": "OK"
+    },
+    "app.timeline.typed": {
+      "decision": "OK"
+    },
+    "app.timeline.compare": {
+      "decision": "OK"
+    },
+    "app.timeline.pickTwo": {
+      "decision": "OK"
+    },
+    "app.timeline.compareGo": {
+      "decision": "OK"
+    },
+    "app.timeline.compareCancel": {
+      "decision": "OK"
+    },
+    "app.timeline.compareScreen.title": {
+      "decision": "OK"
+    },
+    "app.timeline.compareScreen.note": {
+      "decision": "OK"
+    },
+    "app.timeline.compareScreen.noDate": {
+      "decision": "OK"
+    },
+    "app.timeline.compareScreen.noLab": {
+      "decision": "OK"
+    },
+    "app.timeline.compareScreen.absent": {
+      "decision": "OK"
+    },
+    "app.timeline.compareScreen.notConfirmed": {
+      "decision": "OK"
+    },
+    "app.timeline.startsAhead": {
+      "decision": "OK"
+    },
+    "app.timeline.stopsAhead": {
+      "decision": "OK"
+    },
+    "app.timeline.changesAhead": {
+      "decision": "OK"
+    },
+    "app.timeline.untilAhead": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.hint": {
+      "decision": "Засах",
+      "text": "Зорилт тогтоосон шинжилгээний утга зорилтоос гадуур бол лабын лавлах хэмжээний тэмдэглэгээн дээр «зорилтоос гадуур» гэж нэмж тэмдэглэнэ."
+    },
+    "app.clinician.steroid.threshold": {
+      "decision": "OK"
+    },
+    "app.clinician.row": {
+      "decision": "OK"
+    },
+    "app.clinician.rowHint": {
+      "decision": "OK"
+    },
+    "app.clinician.intro": {
+      "decision": "OK"
+    },
+    "app.clinician.introDoctor": {
+      "decision": "OK"
+    },
+    "app.clinician.level.title": {
+      "decision": "OK"
+    },
+    "app.clinician.level.what": {
+      "decision": "OK"
+    },
+    "app.clinician.level.period": {
+      "decision": "OK"
+    },
+    "app.clinician.level.months": {
+      "decision": "OK"
+    },
+    "app.clinician.level.n": {
+      "decision": "OK"
+    },
+    "app.clinician.level.mean": {
+      "decision": "OK"
+    },
+    "app.clinician.level.sd": {
+      "decision": "OK"
+    },
+    "app.clinician.level.cv": {
+      "decision": "OK"
+    },
+    "app.clinician.level.inTarget": {
+      "decision": "OK"
+    },
+    "app.clinician.level.inTargetValue": {
+      "decision": "OK"
+    },
+    "app.clinician.level.countedFrom": {
+      "decision": "OK"
+    },
+    "app.clinician.level.notAVerdict": {
+      "decision": "OK"
+    },
+    "app.clinician.level.reason.no_transplant": {
+      "decision": "OK"
+    },
+    "app.clinician.level.reason.too_few": {
+      "decision": "OK"
+    },
+    "app.clinician.level.reason.zero_mean": {
+      "decision": "OK"
+    },
+    "app.clinician.level.reason.no_unit": {
+      "decision": "OK"
+    },
+    "app.clinician.level.leftOut.bounds_left_out": {
+      "decision": "OK"
+    },
+    "app.clinician.level.leftOut.not_numeric_left_out": {
+      "decision": "OK"
+    },
+    "app.clinician.level.leftOut.other_unit_left_out": {
+      "decision": "OK"
+    },
+    "app.clinician.level.leftOut.no_date_left_out": {
+      "decision": "OK"
+    },
+    "app.clinician.level.leftOut.early_left_out": {
+      "decision": "OK"
+    },
+    "app.clinician.level.leftOut.duplicates_left_out": {
+      "decision": "OK"
+    },
+    "app.clinician.level.leftOut.same_day_left_out": {
+      "decision": "OK"
+    },
+    "app.clinician.level.inTargetCount": {
+      "decision": "OK"
+    },
+    "app.clinician.level.showValues": {
+      "decision": "OK"
+    },
+    "app.clinician.level.hideValues": {
+      "decision": "OK"
+    },
+    "app.clinician.level.labsMixed": {
+      "decision": "OK"
+    },
+    "app.clinician.level.labUnknown": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.title": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.none": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.between": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.atLeast": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.atMost": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.since": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.period": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.by": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.end": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.endLabel": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.endBody": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.form.title": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.form.search": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.form.test": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.form.low": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.form.high": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.form.from": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.form.note": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.form.save": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.form.checkTitle": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.form.checkBody": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.form.saved": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.form.number": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.form.order": {
+      "decision": "OK"
+    },
+    "app.clinician.targets.formerDoctor": {
+      "decision": "OK"
+    },
+    "app.clinician.notes.title": {
+      "decision": "OK"
+    },
+    "app.clinician.notes.none": {
+      "decision": "OK"
+    },
+    "app.clinician.notes.meta": {
+      "decision": "OK"
+    },
+    "app.clinician.notes.formerDoctor": {
+      "decision": "OK"
+    },
+    "app.clinician.notes.remove": {
+      "decision": "OK"
+    },
+    "app.clinician.notes.removeTitle": {
+      "decision": "OK"
+    },
+    "app.clinician.notes.new": {
+      "decision": "OK"
+    },
+    "app.clinician.notes.newHint": {
+      "decision": "OK"
+    },
+    "app.clinician.notes.add": {
+      "decision": "OK"
+    },
+    "app.clinician.steroid.title": {
+      "decision": "OK"
+    },
+    "app.clinician.steroid.what": {
+      "decision": "OK"
+    },
+    "app.clinician.steroid.ownerHint": {
+      "decision": "OK"
+    },
+    "app.clinician.steroid.none": {
+      "decision": "OK"
+    },
+    "app.clinician.steroid.markedByDoctor": {
+      "decision": "OK"
+    },
+    "app.clinician.steroid.markedBySelf": {
+      "decision": "OK"
+    },
+    "app.clinician.steroid.mark": {
+      "decision": "OK"
+    },
+    "app.clinician.steroid.markTitle": {
+      "decision": "OK"
+    },
+    "app.clinician.steroid.markBody": {
+      "decision": "OK"
+    },
+    "app.clinician.steroid.clear": {
+      "decision": "OK"
+    },
+    "app.clinician.steroid.clearTitle": {
+      "decision": "OK"
+    },
+    "app.clinician.steroid.clearBody": {
+      "decision": "OK"
+    },
+    "app.clinician.steroid.cancel": {
+      "decision": "OK"
+    },
+    "app.clinician.steroid.markedByFormerDoctor": {
+      "decision": "OK"
+    },
+    "app.clinician.steroid.markAction": {
+      "decision": "OK"
+    },
+    "app.meds.form.unsupported": {
+      "decision": "Засах",
+      "text": "Өдөр алгасах, N хоног тутам гэх мэт хуваарь одоогоор дэмжигдэхгүй. «Шаардлагатай үед» сонгоод зааварт бичнэ үү — ингэвэл сануулга ирэхгүй. Тун алгасахгүйн тулд утасныхаа сэрүүлэг гэх мэт өөр сануулга ашиглаарай.",
+      "comment": "medical-reviewer засвар (2026.12.03)"
+    },
+    "app.meds.notify.againBody": {
+      "decision": "OK"
+    },
+    "app.meds.title": {
+      "decision": "OK"
+    },
+    "app.meds.today": {
+      "decision": "OK"
+    },
+    "app.meds.todayEmpty": {
+      "decision": "OK"
+    },
+    "app.meds.noMeds": {
+      "decision": "OK"
+    },
+    "app.meds.current": {
+      "decision": "OK"
+    },
+    "app.meds.past": {
+      "decision": "OK"
+    },
+    "app.meds.add": {
+      "decision": "OK"
+    },
+    "app.meds.prnHint": {
+      "decision": "OK"
+    },
+    "app.meds.noDose": {
+      "decision": "OK"
+    },
+    "app.meds.dose.taken": {
+      "decision": "OK"
+    },
+    "app.meds.dose.skipped": {
+      "decision": "OK"
+    },
+    "app.meds.dose.markTaken": {
+      "decision": "OK"
+    },
+    "app.meds.dose.markSkipped": {
+      "decision": "OK"
+    },
+    "app.meds.dose.stateTaken": {
+      "decision": "OK"
+    },
+    "app.meds.dose.stateSkipped": {
+      "decision": "OK"
+    },
+    "app.meds.dose.stateNone": {
+      "decision": "OK"
+    },
+    "app.meds.dose.queueFull": {
+      "decision": "OK"
+    },
+    "app.meds.dose.undo": {
+      "decision": "OK"
+    },
+    "app.meds.dose.undoLabel": {
+      "decision": "OK"
+    },
+    "app.meds.dose.upcoming": {
+      "decision": "OK"
+    },
+    "app.meds.dose.upcomingFrom": {
+      "decision": "OK"
+    },
+    "app.meds.dose.saveFailed": {
+      "decision": "OK"
+    },
+    "app.meds.dose.undoFailed": {
+      "decision": "OK"
+    },
+    "app.meds.dose.stateTakenBy": {
+      "decision": "OK"
+    },
+    "app.meds.dose.alsoRecorded": {
+      "decision": "OK"
+    },
+    "app.meds.dose.alreadyTitle": {
+      "decision": "OK"
+    },
+    "app.meds.dose.alreadyBody": {
+      "decision": "OK"
+    },
+    "app.meds.dose.alreadyCancel": {
+      "decision": "OK"
+    },
+    "app.meds.dose.alreadyRecord": {
+      "decision": "OK"
+    },
+    "app.meds.dose.who.you": {
+      "decision": "OK"
+    },
+    "app.meds.dose.who.owner": {
+      "decision": "OK"
+    },
+    "app.meds.dose.who.caregiver": {
+      "decision": "OK"
+    },
+    "app.meds.dose.who.someone": {
+      "decision": "OK"
+    },
+    "app.meds.dose.alreadyBodyYou": {
+      "decision": "OK"
+    },
+    "app.meds.dose.checking": {
+      "decision": "OK"
+    },
+    "app.meds.dose.groupTaken": {
+      "decision": "OK"
+    },
+    "app.meds.dose.groupTakenLabel": {
+      "decision": "OK"
+    },
+    "app.meds.dose.groupConfirmTitle": {
+      "decision": "OK"
+    },
+    "app.meds.dose.groupConfirmBody": {
+      "decision": "OK"
+    },
+    "app.meds.dose.groupOneByOneTitle": {
+      "decision": "OK"
+    },
+    "app.meds.dose.groupOneByOneBody": {
+      "decision": "OK"
+    },
+    "app.meds.dose.groupOneByOneOk": {
+      "decision": "OK"
+    },
+    "app.meds.dose.fromReminder": {
+      "decision": "OK"
+    },
+    "app.meds.dose.fromReminderSay": {
+      "decision": "OK"
+    },
+    "app.meds.dose.laterHide": {
+      "decision": "OK"
+    },
+    "app.meds.dose.laterTimes": {
+      "decision": "OK"
+    },
+    "app.meds.dose.uncheckedTitle": {
+      "decision": "OK"
+    },
+    "app.meds.dose.uncheckedBody": {
+      "decision": "OK"
+    },
+    "app.meds.dose.takenAfter": {
+      "decision": "OK"
+    },
+    "app.meds.dose.takenBefore": {
+      "decision": "OK"
+    },
+    "app.meds.summary.title": {
+      "decision": "OK"
+    },
+    "app.meds.summary.body": {
+      "decision": "OK"
+    },
+    "app.meds.summary.bodyNoPercent": {
+      "decision": "OK"
+    },
+    "app.meds.summary.skipped": {
+      "decision": "OK"
+    },
+    "app.meds.summary.unrecorded": {
+      "decision": "OK"
+    },
+    "app.meds.summary.open": {
+      "decision": "OK"
+    },
+    "app.meds.summary.none": {
+      "decision": "OK"
+    },
+    "app.meds.summary.note": {
+      "decision": "OK"
+    },
+    "app.meds.summary.offline": {
+      "decision": "OK"
+    },
+    "app.meds.summary.definition": {
+      "decision": "OK"
+    },
+    "app.meds.form.search": {
+      "decision": "OK"
+    },
+    "app.meds.form.searchHint": {
+      "decision": "OK"
+    },
+    "app.meds.form.searchEmpty": {
+      "decision": "OK"
+    },
+    "app.meds.form.manual": {
+      "decision": "OK"
+    },
+    "app.meds.form.chosen": {
+      "decision": "OK"
+    },
+    "app.meds.form.change": {
+      "decision": "OK"
+    },
+    "app.meds.form.name": {
+      "decision": "OK"
+    },
+    "app.meds.form.brand": {
+      "decision": "OK"
+    },
+    "app.meds.form.form": {
+      "decision": "OK"
+    },
+    "app.meds.form.formHint": {
+      "decision": "OK"
+    },
+    "app.meds.form.strength": {
+      "decision": "OK"
+    },
+    "app.meds.form.strengthHint": {
+      "decision": "OK"
+    },
+    "app.meds.form.scheduleType": {
+      "decision": "OK"
+    },
+    "app.meds.form.daily": {
+      "decision": "OK"
+    },
+    "app.meds.form.weekly": {
+      "decision": "OK"
+    },
+    "app.meds.form.prn": {
+      "decision": "OK"
+    },
+    "app.meds.form.days": {
+      "decision": "OK"
+    },
+    "app.meds.form.times": {
+      "decision": "OK"
+    },
+    "app.meds.form.amount": {
+      "decision": "OK"
+    },
+    "app.meds.form.amountHint": {
+      "decision": "OK"
+    },
+    "app.meds.form.addTime": {
+      "decision": "OK"
+    },
+    "app.meds.form.removeTime": {
+      "decision": "OK"
+    },
+    "app.meds.form.unit": {
+      "decision": "OK"
+    },
+    "app.meds.form.unitOther": {
+      "decision": "OK"
+    },
+    "app.meds.form.instructions": {
+      "decision": "OK"
+    },
+    "app.meds.form.instructionsHint": {
+      "decision": "OK"
+    },
+    "app.meds.form.startedOn": {
+      "decision": "OK"
+    },
+    "app.meds.form.plannedEnd": {
+      "decision": "OK"
+    },
+    "app.meds.form.plannedEndClear": {
+      "decision": "OK"
+    },
+    "app.meds.form.done": {
+      "decision": "OK"
+    },
+    "app.meds.form.reminders": {
+      "decision": "OK"
+    },
+    "app.meds.form.tzMode": {
+      "decision": "OK"
+    },
+    "app.meds.form.tzHome": {
+      "decision": "OK"
+    },
+    "app.meds.form.tzLocal": {
+      "decision": "OK"
+    },
+    "app.meds.form.tzHint": {
+      "decision": "OK"
+    },
+    "app.meds.form.disclaimer": {
+      "decision": "OK"
+    },
+    "app.meds.form.save": {
+      "decision": "OK"
+    },
+    "app.meds.form.errors.name": {
+      "decision": "OK"
+    },
+    "app.meds.form.errors.time": {
+      "decision": "OK"
+    },
+    "app.meds.form.errors.amount": {
+      "decision": "OK"
+    },
+    "app.meds.form.errors.amountAll": {
+      "decision": "OK"
+    },
+    "app.meds.form.errors.unit": {
+      "decision": "OK"
+    },
+    "app.meds.form.errors.unitOther": {
+      "decision": "OK"
+    },
+    "app.meds.form.errors.days": {
+      "decision": "OK"
+    },
+    "app.meds.form.errors.duplicate": {
+      "decision": "OK"
+    },
+    "app.meds.form.errors.summary": {
+      "decision": "OK"
+    },
+    "app.meds.form.errors.date": {
+      "decision": "OK"
+    },
+    "app.meds.form.timeLabel": {
+      "decision": "OK"
+    },
+    "app.meds.form.more": {
+      "decision": "OK"
+    },
+    "app.meds.form.amountUnit": {
+      "decision": "OK"
+    },
+    "app.meds.form.results": {
+      "decision": "OK"
+    },
+    "app.meds.form.category.question": {
+      "decision": "OK"
+    },
+    "app.meds.form.category.immunosuppressant": {
+      "decision": "OK"
+    },
+    "app.meds.form.category.corticosteroid": {
+      "decision": "OK"
+    },
+    "app.meds.form.category.other": {
+      "decision": "OK"
+    },
+    "app.meds.form.category.unknown": {
+      "decision": "OK"
+    },
+    "app.meds.form.category.why": {
+      "decision": "OK"
+    },
+    "app.meds.units.mg": {
+      "decision": "OK"
+    },
+    "app.meds.units.mcg": {
+      "decision": "OK"
+    },
+    "app.meds.units.g": {
+      "decision": "OK"
+    },
+    "app.meds.units.ml": {
+      "decision": "OK"
+    },
+    "app.meds.units.iu": {
+      "decision": "OK"
+    },
+    "app.meds.units.unit": {
+      "decision": "OK"
+    },
+    "app.meds.units.tablet": {
+      "decision": "OK"
+    },
+    "app.meds.units.capsule": {
+      "decision": "OK"
+    },
+    "app.meds.units.drop": {
+      "decision": "OK"
+    },
+    "app.meds.units.puff": {
+      "decision": "OK"
+    },
+    "app.meds.units.sachet": {
+      "decision": "OK"
+    },
+    "app.meds.units.patch": {
+      "decision": "OK"
+    },
+    "app.meds.units.other": {
+      "decision": "OK"
+    },
+    "app.meds.weekday.1": {
+      "decision": "OK"
+    },
+    "app.meds.weekday.2": {
+      "decision": "OK"
+    },
+    "app.meds.weekday.3": {
+      "decision": "OK"
+    },
+    "app.meds.weekday.4": {
+      "decision": "OK"
+    },
+    "app.meds.weekday.5": {
+      "decision": "OK"
+    },
+    "app.meds.weekday.6": {
+      "decision": "OK"
+    },
+    "app.meds.weekday.7": {
+      "decision": "OK"
+    },
+    "app.meds.detail.title": {
+      "decision": "OK"
+    },
+    "app.meds.detail.currentDose": {
+      "decision": "OK"
+    },
+    "app.meds.detail.nextDose": {
+      "decision": "OK"
+    },
+    "app.meds.detail.voidNext": {
+      "decision": "OK"
+    },
+    "app.meds.detail.voidReason": {
+      "decision": "OK"
+    },
+    "app.meds.detail.voidConfirm": {
+      "decision": "OK"
+    },
+    "app.meds.detail.history": {
+      "decision": "OK"
+    },
+    "app.meds.detail.from": {
+      "decision": "OK"
+    },
+    "app.meds.detail.voided": {
+      "decision": "OK"
+    },
+    "app.meds.detail.changeDose": {
+      "decision": "OK"
+    },
+    "app.meds.detail.stop": {
+      "decision": "OK"
+    },
+    "app.meds.detail.stoppedOn": {
+      "decision": "OK"
+    },
+    "app.meds.detail.stopReason": {
+      "decision": "OK"
+    },
+    "app.meds.detail.stoppedText": {
+      "decision": "OK"
+    },
+    "app.meds.detail.courseEnds": {
+      "decision": "OK"
+    },
+    "app.meds.detail.delete": {
+      "decision": "OK"
+    },
+    "app.meds.detail.deleteConfirm": {
+      "decision": "OK"
+    },
+    "app.meds.detail.deleteYes": {
+      "decision": "OK"
+    },
+    "app.meds.detail.notFound": {
+      "decision": "OK"
+    },
+    "app.meds.detail.alarmMed": {
+      "decision": "OK"
+    },
+    "app.meds.detail.alarmMedFailed": {
+      "decision": "OK"
+    },
+    "app.meds.detail.alarmMedHint": {
+      "decision": "OK"
+    },
+    "app.meds.detail.reminderOn": {
+      "decision": "OK"
+    },
+    "app.meds.detail.reminderOff": {
+      "decision": "OK"
+    },
+    "app.meds.detail.stopTitle": {
+      "decision": "OK"
+    },
+    "app.meds.detail.stopSave": {
+      "decision": "OK"
+    },
+    "app.meds.detail.stopNote": {
+      "decision": "OK"
+    },
+    "app.meds.change.title": {
+      "decision": "OK"
+    },
+    "app.meds.change.effectiveFrom": {
+      "decision": "OK"
+    },
+    "app.meds.change.note": {
+      "decision": "OK"
+    },
+    "app.meds.change.latest": {
+      "decision": "OK"
+    },
+    "app.meds.failed.title": {
+      "decision": "OK"
+    },
+    "app.meds.failed.item": {
+      "decision": "OK"
+    },
+    "app.meds.failed.dismiss": {
+      "decision": "OK"
+    },
+    "app.meds.notify.channel": {
+      "decision": "OK"
+    },
+    "app.meds.notify.title": {
+      "decision": "OK"
+    },
+    "app.meds.notify.channelAlarm": {
+      "decision": "OK"
+    },
+    "app.meds.notify.channelSilent": {
+      "decision": "OK"
+    },
+    "app.meds.notify.stopAlarm": {
+      "decision": "OK"
+    },
+    "app.meds.notify.ringingBody": {
+      "decision": "OK"
+    },
+    "app.meds.notify.showMeds": {
+      "decision": "OK"
+    },
+    "app.meds.notify.ringing": {
+      "decision": "OK"
+    },
+    "app.meds.notify.again": {
+      "decision": "OK"
+    },
+    "app.meds.notify.timedTitle": {
+      "decision": "OK"
+    },
+    "app.meds.notify.count": {
+      "decision": "OK"
+    },
+    "app.meds.notify.item": {
+      "decision": "OK"
+    },
+    "app.meds.notify.taken": {
+      "decision": "OK"
+    },
+    "app.meds.notify.takenAll": {
+      "decision": "OK"
+    },
+    "app.meds.notify.snooze": {
+      "decision": "OK"
+    },
+    "app.meds.notify.renewTitle": {
+      "decision": "OK"
+    },
+    "app.meds.notify.renewBody": {
+      "decision": "OK"
+    },
+    "app.meds.notify.apptTitle": {
+      "decision": "OK"
+    },
+    "app.meds.notify.ubTime": {
+      "decision": "OK"
+    },
+    "app.meds.reminders.title": {
+      "decision": "OK"
+    },
+    "app.meds.reminders.alarmSound": {
+      "decision": "OK"
+    },
+    "app.meds.reminders.alarmSoundHint": {
+      "decision": "OK"
+    },
+    "app.meds.reminders.repeatHint": {
+      "decision": "OK"
+    },
+    "app.meds.reminders.open": {
+      "decision": "OK"
+    },
+    "app.meds.reminders.openHint": {
+      "decision": "OK"
+    },
+    "app.meds.reminders.showNames": {
+      "decision": "OK"
+    },
+    "app.meds.reminders.showNamesHint": {
+      "decision": "OK"
+    },
+    "app.meds.reminders.zoneNow": {
+      "decision": "OK"
+    },
+    "app.meds.reminders.zoneHome": {
+      "decision": "OK"
+    },
+    "app.meds.reminders.showDetails": {
+      "decision": "OK"
+    },
+    "app.meds.reminders.showDetailsHint": {
+      "decision": "OK"
+    },
+    "app.meds.zone.askTitle": {
+      "decision": "OK"
+    },
+    "app.meds.zone.askBody": {
+      "decision": "OK"
+    },
+    "app.meds.zone.switch": {
+      "decision": "OK"
+    },
+    "app.meds.zone.keep": {
+      "decision": "OK"
+    },
+    "app.meds.zone.failed": {
+      "decision": "OK"
+    },
+    "app.meds.health.notificationsOff": {
+      "decision": "OK"
+    },
+    "app.meds.health.notificationsOn": {
+      "decision": "OK"
+    },
+    "app.meds.health.exactOff": {
+      "decision": "OK"
+    },
+    "app.meds.health.exactMore": {
+      "decision": "OK"
+    },
+    "app.meds.health.exactTitle": {
+      "decision": "OK"
+    },
+    "app.meds.health.exactBody": {
+      "decision": "OK"
+    },
+    "app.meds.health.exactAllow": {
+      "decision": "OK"
+    },
+    "app.meds.health.exactOk": {
+      "decision": "OK"
+    },
+    "app.meds.health.batteryTitle": {
+      "decision": "OK"
+    },
+    "app.meds.health.batteryBody": {
+      "decision": "OK"
+    },
+    "app.meds.health.batterySamsung": {
+      "decision": "OK"
+    },
+    "app.meds.health.batteryXiaomi": {
+      "decision": "OK"
+    },
+    "app.meds.health.autostartOff": {
+      "decision": "OK"
+    },
+    "app.meds.health.autostartOpen": {
+      "decision": "OK"
+    },
+    "app.meds.health.autostartDone": {
+      "decision": "OK"
+    },
+    "app.meds.health.lockXiaomi": {
+      "decision": "OK"
+    },
+    "app.meds.health.lockOpen": {
+      "decision": "OK"
+    },
+    "app.meds.health.batteryOppo": {
+      "decision": "OK"
+    },
+    "app.meds.health.batteryOther": {
+      "decision": "OK"
+    },
+    "app.meds.health.openSettings": {
+      "decision": "OK"
+    },
+    "app.meds.zoneWait": {
+      "decision": "OK"
+    },
+    "app.caregivers.title": {
+      "decision": "OK"
+    },
+    "app.caregivers.rowOwner": {
+      "decision": "OK"
+    },
+    "app.caregivers.rowOwnerHint": {
+      "decision": "OK"
+    },
+    "app.caregivers.rowCaregiver": {
+      "decision": "OK"
+    },
+    "app.caregivers.rowCaregiverHint": {
+      "decision": "OK"
+    },
+    "app.caregivers.intro": {
+      "decision": "OK"
+    },
+    "app.caregivers.ownerOnly": {
+      "decision": "OK"
+    },
+    "app.caregivers.minor": {
+      "decision": "OK"
+    },
+    "app.caregivers.listTitle": {
+      "decision": "OK"
+    },
+    "app.caregivers.none": {
+      "decision": "OK"
+    },
+    "app.caregivers.since": {
+      "decision": "OK"
+    },
+    "app.caregivers.alerts.on": {
+      "decision": "OK"
+    },
+    "app.caregivers.alerts.off": {
+      "decision": "OK"
+    },
+    "app.caregivers.alerts.paused": {
+      "decision": "OK"
+    },
+    "app.caregivers.pause": {
+      "decision": "OK"
+    },
+    "app.caregivers.resume": {
+      "decision": "OK"
+    },
+    "app.caregivers.pauseLabel": {
+      "decision": "OK"
+    },
+    "app.caregivers.resumeLabel": {
+      "decision": "OK"
+    },
+    "app.caregivers.end.button": {
+      "decision": "OK"
+    },
+    "app.caregivers.end.title": {
+      "decision": "OK"
+    },
+    "app.caregivers.end.body": {
+      "decision": "OK"
+    },
+    "app.caregivers.end.confirm": {
+      "decision": "OK"
+    },
+    "app.caregivers.pendingTitle": {
+      "decision": "OK"
+    },
+    "app.caregivers.expires": {
+      "decision": "OK"
+    },
+    "app.caregivers.cancelInvite": {
+      "decision": "OK"
+    },
+    "app.caregivers.cancelInviteLabel": {
+      "decision": "OK"
+    },
+    "app.caregivers.invite.title": {
+      "decision": "OK"
+    },
+    "app.caregivers.invite.hint": {
+      "decision": "OK"
+    },
+    "app.caregivers.invite.username": {
+      "decision": "OK"
+    },
+    "app.caregivers.invite.invalid": {
+      "decision": "OK"
+    },
+    "app.caregivers.invite.button": {
+      "decision": "OK"
+    },
+    "app.caregivers.invite.checkTitle": {
+      "decision": "OK"
+    },
+    "app.caregivers.invite.checkBody": {
+      "decision": "OK"
+    },
+    "app.caregivers.invite.send": {
+      "decision": "OK"
+    },
+    "app.caregivers.invite.sent": {
+      "decision": "OK"
+    },
+    "app.caregivers.invite.needsConsent": {
+      "decision": "OK"
+    },
+    "app.caregivers.invite.openConsents": {
+      "decision": "OK"
+    },
+    "app.caregivers.invitations.title": {
+      "decision": "OK"
+    },
+    "app.caregivers.invitations.open": {
+      "decision": "OK"
+    },
+    "app.caregivers.invitations.openHint": {
+      "decision": "OK"
+    },
+    "app.caregivers.invitations.none": {
+      "decision": "OK"
+    },
+    "app.caregivers.invitations.from": {
+      "decision": "OK"
+    },
+    "app.caregivers.invitations.expires": {
+      "decision": "OK"
+    },
+    "app.caregivers.invitations.accept": {
+      "decision": "OK"
+    },
+    "app.caregivers.invitations.decline": {
+      "decision": "OK"
+    },
+    "app.caregivers.invitations.declineLabel": {
+      "decision": "OK"
+    },
+    "app.caregivers.invitations.acceptTitle": {
+      "decision": "OK"
+    },
+    "app.caregivers.invitations.acceptBody": {
+      "decision": "OK"
+    },
+    "app.caregivers.alertSettings.title": {
+      "decision": "OK"
+    },
+    "app.caregivers.alertSettings.delay": {
+      "decision": "OK"
+    },
+    "app.caregivers.alertSettings.minutes": {
+      "decision": "OK"
+    },
+    "app.caregivers.alertSettings.off": {
+      "decision": "OK"
+    },
+    "app.caregivers.alertSettings.shortNote": {
+      "decision": "OK"
+    },
+    "app.caregivers.alertSettings.watched": {
+      "decision": "OK"
+    },
+    "app.caregivers.alertSettings.onlyReminders": {
+      "decision": "OK"
+    },
+    "app.caregivers.alertSettings.noAlertNote": {
+      "decision": "OK"
+    },
+    "app.caregivers.alertSettings.paused": {
+      "decision": "OK"
+    },
+    "app.caregivers.alertSettings.save": {
+      "decision": "OK"
+    },
+    "app.caregivers.alertSettings.saved": {
+      "decision": "OK"
+    },
+    "app.caregivers.alertSettings.leave": {
+      "decision": "OK"
+    },
+    "app.caregivers.alertSettings.leaveTitle": {
+      "decision": "OK"
+    },
+    "app.caregivers.alertSettings.leaveBody": {
+      "decision": "OK"
+    },
+    "app.caregivers.alertSettings.leaveConfirm": {
+      "decision": "OK"
+    },
+    "app.caregivers.alertSettings.notCaregiver": {
+      "decision": "OK"
+    },
+    "app.caregivers.alertSettings.changed": {
+      "decision": "OK"
+    },
+    "app.caregivers.alertSettings.watchedNone": {
+      "decision": "OK"
+    },
+    "app.caregivers.alertSettings.latePhone": {
+      "decision": "OK"
+    },
+    "app.caregivers.reminderOffNote": {
+      "decision": "OK"
+    },
+    "app.caregivers.pauseTitle": {
+      "decision": "OK"
+    },
+    "app.caregivers.pauseBody": {
+      "decision": "OK"
+    },
+    "app.caregivers.changed": {
+      "decision": "OK"
+    },
+    "app.transplant.title": {
+      "decision": "OK"
+    },
+    "app.transplant.listTitle": {
+      "decision": "OK"
+    },
+    "app.transplant.open": {
+      "decision": "OK"
+    },
+    "app.transplant.openHint": {
+      "decision": "OK"
+    },
+    "app.transplant.add": {
+      "decision": "OK"
+    },
+    "app.transplant.empty": {
+      "decision": "OK"
+    },
+    "app.transplant.editTitle": {
+      "decision": "OK"
+    },
+    "app.transplant.wizardIntro": {
+      "decision": "OK"
+    },
+    "app.transplant.step": {
+      "decision": "OK"
+    },
+    "app.transplant.next": {
+      "decision": "OK"
+    },
+    "app.transplant.back": {
+      "decision": "OK"
+    },
+    "app.transplant.skip": {
+      "decision": "OK"
+    },
+    "app.transplant.skipHint": {
+      "decision": "OK"
+    },
+    "app.transplant.save": {
+      "decision": "OK"
+    },
+    "app.transplant.saved": {
+      "decision": "OK"
+    },
+    "app.transplant.anotherQuestion": {
+      "decision": "OK"
+    },
+    "app.transplant.anotherYes": {
+      "decision": "OK"
+    },
+    "app.transplant.anotherNo": {
+      "decision": "OK"
+    },
+    "app.transplant.delete": {
+      "decision": "OK"
+    },
+    "app.transplant.deleteConfirmTitle": {
+      "decision": "OK"
+    },
+    "app.transplant.deleteConfirmBody": {
+      "decision": "OK"
+    },
+    "app.transplant.organ.question": {
+      "decision": "OK"
+    },
+    "app.transplant.organ.kidney": {
+      "decision": "OK"
+    },
+    "app.transplant.organ.liver": {
+      "decision": "OK"
+    },
+    "app.transplant.organ.heart": {
+      "decision": "OK"
+    },
+    "app.transplant.organ.lung": {
+      "decision": "OK"
+    },
+    "app.transplant.organ.pancreas": {
+      "decision": "OK"
+    },
+    "app.transplant.organ.kidney_pancreas": {
+      "decision": "OK"
+    },
+    "app.transplant.organ.intestine": {
+      "decision": "OK"
+    },
+    "app.transplant.organ.cornea": {
+      "decision": "OK"
+    },
+    "app.transplant.organ.hsct": {
+      "decision": "OK"
+    },
+    "app.transplant.organ.other": {
+      "decision": "OK"
+    },
+    "app.transplant.organ.detail": {
+      "decision": "OK"
+    },
+    "app.transplant.organ.detailHint": {
+      "decision": "OK"
+    },
+    "app.transplant.organ.required": {
+      "decision": "OK"
+    },
+    "app.transplant.date.question": {
+      "decision": "OK"
+    },
+    "app.transplant.date.precision": {
+      "decision": "OK"
+    },
+    "app.transplant.date.day": {
+      "decision": "OK"
+    },
+    "app.transplant.date.month": {
+      "decision": "OK"
+    },
+    "app.transplant.date.year": {
+      "decision": "OK"
+    },
+    "app.transplant.date.pick": {
+      "decision": "OK"
+    },
+    "app.transplant.date.picked": {
+      "decision": "OK"
+    },
+    "app.transplant.date.year_label": {
+      "decision": "OK"
+    },
+    "app.transplant.date.month_label": {
+      "decision": "OK"
+    },
+    "app.transplant.date.required": {
+      "decision": "OK"
+    },
+    "app.transplant.date.yearHint": {
+      "decision": "OK"
+    },
+    "app.transplant.date.yearInvalid": {
+      "decision": "OK"
+    },
+    "app.transplant.date.monthName": {
+      "decision": "OK"
+    },
+    "app.transplant.date.done": {
+      "decision": "OK"
+    },
+    "app.transplant.place.question": {
+      "decision": "OK"
+    },
+    "app.transplant.place.country": {
+      "decision": "OK"
+    },
+    "app.transplant.place.city": {
+      "decision": "OK"
+    },
+    "app.transplant.place.hospital": {
+      "decision": "OK"
+    },
+    "app.transplant.place.hospitalRequired": {
+      "decision": "OK"
+    },
+    "app.transplant.place.recent": {
+      "decision": "OK"
+    },
+    "app.transplant.place.otherCountry": {
+      "decision": "OK"
+    },
+    "app.transplant.place.countryCode": {
+      "decision": "OK"
+    },
+    "app.transplant.place.countryCodeHint": {
+      "decision": "OK"
+    },
+    "app.transplant.place.countryCodeInvalid": {
+      "decision": "OK"
+    },
+    "app.transplant.place.choose": {
+      "decision": "OK"
+    },
+    "app.transplant.country.MN": {
+      "decision": "OK"
+    },
+    "app.transplant.country.KR": {
+      "decision": "OK"
+    },
+    "app.transplant.country.IN": {
+      "decision": "OK"
+    },
+    "app.transplant.country.CN": {
+      "decision": "OK"
+    },
+    "app.transplant.country.TR": {
+      "decision": "OK"
+    },
+    "app.transplant.country.RU": {
+      "decision": "OK"
+    },
+    "app.transplant.country.JP": {
+      "decision": "OK"
+    },
+    "app.transplant.country.DE": {
+      "decision": "OK"
+    },
+    "app.transplant.country.US": {
+      "decision": "OK"
+    },
+    "app.transplant.country.TH": {
+      "decision": "OK"
+    },
+    "app.transplant.country.SG": {
+      "decision": "OK"
+    },
+    "app.transplant.country.KZ": {
+      "decision": "OK"
+    },
+    "app.transplant.donor.question": {
+      "decision": "OK"
+    },
+    "app.transplant.donor.living_related": {
+      "decision": "OK"
+    },
+    "app.transplant.donor.living_unrelated": {
+      "decision": "OK"
+    },
+    "app.transplant.donor.deceased_dbd": {
+      "decision": "OK"
+    },
+    "app.transplant.donor.deceased_dcd": {
+      "decision": "OK"
+    },
+    "app.transplant.donor.unknown": {
+      "decision": "OK"
+    },
+    "app.transplant.donor.relation": {
+      "decision": "OK"
+    },
+    "app.transplant.donor.relationHint": {
+      "decision": "OK"
+    },
+    "app.transplant.extra.question": {
+      "decision": "OK"
+    },
+    "app.transplant.extra.intro": {
+      "decision": "OK"
+    },
+    "app.transplant.extra.show": {
+      "decision": "OK"
+    },
+    "app.transplant.extra.hide": {
+      "decision": "OK"
+    },
+    "app.transplant.extra.recipientBlood": {
+      "decision": "OK"
+    },
+    "app.transplant.extra.donorBlood": {
+      "decision": "OK"
+    },
+    "app.transplant.extra.notSet": {
+      "decision": "OK"
+    },
+    "app.transplant.extra.cmvDonor": {
+      "decision": "OK"
+    },
+    "app.transplant.extra.cmvRecipient": {
+      "decision": "OK"
+    },
+    "app.transplant.extra.pos": {
+      "decision": "OK"
+    },
+    "app.transplant.extra.neg": {
+      "decision": "OK"
+    },
+    "app.transplant.extra.unknown": {
+      "decision": "OK"
+    },
+    "app.transplant.extra.hla": {
+      "decision": "OK"
+    },
+    "app.transplant.extra.induction": {
+      "decision": "OK"
+    },
+    "app.transplant.extra.primaryDisease": {
+      "decision": "OK"
+    },
+    "app.transplant.extra.dialysis": {
+      "decision": "OK"
+    },
+    "app.transplant.extra.followUpCenter": {
+      "decision": "OK"
+    },
+    "app.transplant.extra.followUpDoctor": {
+      "decision": "OK"
+    },
+    "app.transplant.extra.notes": {
+      "decision": "OK"
+    },
+    "app.transplant.summary.since": {
+      "decision": "OK"
+    },
+    "app.transplant.summary.sinceExact": {
+      "decision": "OK"
+    },
+    "app.transplant.summary.sinceYearOnly": {
+      "decision": "OK"
+    },
+    "app.transplant.summary.sinceMonths": {
+      "decision": "OK"
+    },
+    "app.transplant.summary.number": {
+      "decision": "OK"
+    },
+    "app.transplant.summary.sinceMonthsApprox": {
+      "decision": "OK"
+    },
+    "app.transplant.summary.sinceDays": {
+      "decision": "OK"
+    },
+    "app.transplant.summary.sinceMonthOnly": {
+      "decision": "OK"
+    },
+    "app.transplant.saveNow": {
+      "decision": "OK"
+    },
+    "app.transplant.addMore": {
+      "decision": "OK"
+    },
+    "app.transplant.skipConfirmTitle": {
+      "decision": "OK"
+    },
+    "app.transplant.skipConfirmBody": {
+      "decision": "OK"
+    },
+    "app.transplant.skipConfirm": {
+      "decision": "OK"
+    },
+    "app.transplant.unsavedTitle": {
+      "decision": "OK"
+    },
+    "app.transplant.unsavedBody": {
+      "decision": "OK"
+    },
+    "app.transplant.discard": {
+      "decision": "OK"
+    },
+    "app.transplant.fixErrors": {
+      "decision": "OK"
+    },
+    "app.health.vital.glucoseMgdlNote": {
+      "decision": "Засах",
+      "text": "Энэ апп сахарыг зөвхөн ммоль/л-ээр хадгална. Хэмжигч тань мг/дл-ээр харуулдаг бол тоог 18-д хувааж, таслалаас хойш нэг оронтойгоор тоймлоод (жишээ нь 100 мг/дл ÷ 18 ≈ 5,6 ммоль/л), дээрээс «ммоль/л»-ийг сонгож оруулна уу.",
+      "comment": "Хөрвүүлэх арга хоёр газарт (хэрэглэгчийн сонголт); medical-reviewer шалгана — Q47, H-лог · medical-reviewer засвар (2026.12.03)"
+    },
+    "app.health.event.kinds.rejection": {
+      "decision": "Засах",
+      "text": "Гологдол",
+      "comment": "Нэр томъёо: rejection = «гологдол»"
+    },
+    "app.health.title": {
+      "decision": "OK"
+    },
+    "app.health.transplants": {
+      "decision": "OK"
+    },
+    "app.health.appointments": {
+      "decision": "OK"
+    },
+    "app.health.vitals": {
+      "decision": "OK"
+    },
+    "app.health.events": {
+      "decision": "OK"
+    },
+    "app.health.allergies": {
+      "decision": "OK"
+    },
+    "app.health.contacts": {
+      "decision": "OK"
+    },
+    "app.health.questions": {
+      "decision": "OK"
+    },
+    "app.health.nextAppointment": {
+      "decision": "OK"
+    },
+    "app.health.noAppointment": {
+      "decision": "OK"
+    },
+    "app.health.noAllergy": {
+      "decision": "OK"
+    },
+    "app.health.contactCount": {
+      "decision": "OK"
+    },
+    "app.health.openQuestions": {
+      "decision": "OK"
+    },
+    "app.health.openQuestionsNone": {
+      "decision": "OK"
+    },
+    "app.health.add": {
+      "decision": "OK"
+    },
+    "app.health.save": {
+      "decision": "OK"
+    },
+    "app.health.delete": {
+      "decision": "OK"
+    },
+    "app.health.empty": {
+      "decision": "OK"
+    },
+    "app.health.notFound": {
+      "decision": "OK"
+    },
+    "app.health.required": {
+      "decision": "OK"
+    },
+    "app.health.summary": {
+      "decision": "OK"
+    },
+    "app.health.event.new": {
+      "decision": "OK"
+    },
+    "app.health.event.edit": {
+      "decision": "OK"
+    },
+    "app.health.event.kind": {
+      "decision": "OK"
+    },
+    "app.health.event.kinds.biopsy": {
+      "decision": "OK"
+    },
+    "app.health.event.kinds.infection": {
+      "decision": "OK"
+    },
+    "app.health.event.kinds.hospitalization": {
+      "decision": "OK"
+    },
+    "app.health.event.kinds.dialysis": {
+      "decision": "OK"
+    },
+    "app.health.event.kinds.plasmapheresis": {
+      "decision": "OK"
+    },
+    "app.health.event.kinds.ivig": {
+      "decision": "OK"
+    },
+    "app.health.event.kinds.surgery": {
+      "decision": "OK"
+    },
+    "app.health.event.kinds.procedure": {
+      "decision": "OK"
+    },
+    "app.health.event.kinds.vaccination": {
+      "decision": "OK"
+    },
+    "app.health.event.kinds.complication": {
+      "decision": "OK"
+    },
+    "app.health.event.kinds.other": {
+      "decision": "OK"
+    },
+    "app.health.event.title": {
+      "decision": "OK"
+    },
+    "app.health.event.titleHint": {
+      "decision": "OK"
+    },
+    "app.health.event.startedOn": {
+      "decision": "OK"
+    },
+    "app.health.event.endedOn": {
+      "decision": "OK"
+    },
+    "app.health.event.place": {
+      "decision": "OK"
+    },
+    "app.health.event.description": {
+      "decision": "OK"
+    },
+    "app.health.event.outcome": {
+      "decision": "OK"
+    },
+    "app.health.allergy.new": {
+      "decision": "OK"
+    },
+    "app.health.allergy.edit": {
+      "decision": "OK"
+    },
+    "app.health.allergy.substance": {
+      "decision": "OK"
+    },
+    "app.health.allergy.substanceHint": {
+      "decision": "OK"
+    },
+    "app.health.allergy.reaction": {
+      "decision": "OK"
+    },
+    "app.health.allergy.severity": {
+      "decision": "OK"
+    },
+    "app.health.allergy.severities.mild": {
+      "decision": "OK"
+    },
+    "app.health.allergy.severities.moderate": {
+      "decision": "OK"
+    },
+    "app.health.allergy.severities.severe": {
+      "decision": "OK"
+    },
+    "app.health.allergy.severities.unknown": {
+      "decision": "OK"
+    },
+    "app.health.allergy.notedOn": {
+      "decision": "OK"
+    },
+    "app.health.contact.new": {
+      "decision": "OK"
+    },
+    "app.health.contact.edit": {
+      "decision": "OK"
+    },
+    "app.health.contact.name": {
+      "decision": "OK"
+    },
+    "app.health.contact.relation": {
+      "decision": "OK"
+    },
+    "app.health.contact.relationHint": {
+      "decision": "OK"
+    },
+    "app.health.contact.phone": {
+      "decision": "OK"
+    },
+    "app.health.contact.phoneHint": {
+      "decision": "OK"
+    },
+    "app.health.contact.phoneInvalid": {
+      "decision": "OK"
+    },
+    "app.health.contact.center": {
+      "decision": "OK"
+    },
+    "app.health.contact.call": {
+      "decision": "OK"
+    },
+    "app.health.contact.centerMark": {
+      "decision": "OK"
+    },
+    "app.health.contact.callFailed": {
+      "decision": "OK"
+    },
+    "app.health.appointment.new": {
+      "decision": "OK"
+    },
+    "app.health.appointment.edit": {
+      "decision": "OK"
+    },
+    "app.health.appointment.kind": {
+      "decision": "OK"
+    },
+    "app.health.appointment.kinds.lab": {
+      "decision": "OK"
+    },
+    "app.health.appointment.kinds.clinic_visit": {
+      "decision": "OK"
+    },
+    "app.health.appointment.kinds.biopsy": {
+      "decision": "OK"
+    },
+    "app.health.appointment.kinds.imaging": {
+      "decision": "OK"
+    },
+    "app.health.appointment.kinds.other": {
+      "decision": "OK"
+    },
+    "app.health.appointment.title": {
+      "decision": "OK"
+    },
+    "app.health.appointment.titleHint": {
+      "decision": "OK"
+    },
+    "app.health.appointment.date": {
+      "decision": "OK"
+    },
+    "app.health.appointment.time": {
+      "decision": "OK"
+    },
+    "app.health.appointment.place": {
+      "decision": "OK"
+    },
+    "app.health.appointment.notes": {
+      "decision": "OK"
+    },
+    "app.health.appointment.remind": {
+      "decision": "OK"
+    },
+    "app.health.appointment.offsets.0": {
+      "decision": "OK"
+    },
+    "app.health.appointment.offsets.60": {
+      "decision": "OK"
+    },
+    "app.health.appointment.offsets.120": {
+      "decision": "OK"
+    },
+    "app.health.appointment.offsets.1440": {
+      "decision": "OK"
+    },
+    "app.health.appointment.status": {
+      "decision": "OK"
+    },
+    "app.health.appointment.statuses.planned": {
+      "decision": "OK"
+    },
+    "app.health.appointment.statuses.done": {
+      "decision": "OK"
+    },
+    "app.health.appointment.statuses.cancelled": {
+      "decision": "OK"
+    },
+    "app.health.appointment.remindHint": {
+      "decision": "OK"
+    },
+    "app.health.question.new": {
+      "decision": "OK"
+    },
+    "app.health.question.edit": {
+      "decision": "OK"
+    },
+    "app.health.question.text": {
+      "decision": "OK"
+    },
+    "app.health.question.answer": {
+      "decision": "OK"
+    },
+    "app.health.question.appointment": {
+      "decision": "OK"
+    },
+    "app.health.question.noAppointment": {
+      "decision": "OK"
+    },
+    "app.health.question.status": {
+      "decision": "OK"
+    },
+    "app.health.question.statuses.open": {
+      "decision": "OK"
+    },
+    "app.health.question.statuses.answered": {
+      "decision": "OK"
+    },
+    "app.health.question.statuses.dropped": {
+      "decision": "OK"
+    },
+    "app.health.vital.title": {
+      "decision": "OK"
+    },
+    "app.health.vital.latest": {
+      "decision": "OK"
+    },
+    "app.health.vital.recent": {
+      "decision": "OK"
+    },
+    "app.health.vital.add": {
+      "decision": "OK"
+    },
+    "app.health.vital.choose": {
+      "decision": "OK"
+    },
+    "app.health.vital.kinds.bp": {
+      "decision": "OK"
+    },
+    "app.health.vital.kinds.bp_systolic": {
+      "decision": "OK"
+    },
+    "app.health.vital.kinds.bp_diastolic": {
+      "decision": "OK"
+    },
+    "app.health.vital.kinds.pulse": {
+      "decision": "OK"
+    },
+    "app.health.vital.kinds.weight": {
+      "decision": "OK"
+    },
+    "app.health.vital.kinds.temperature": {
+      "decision": "OK"
+    },
+    "app.health.vital.kinds.glucose": {
+      "decision": "OK"
+    },
+    "app.health.vital.kinds.spo2": {
+      "decision": "OK"
+    },
+    "app.health.vital.kinds.urine_output": {
+      "decision": "OK"
+    },
+    "app.health.vital.kinds.fluid_intake": {
+      "decision": "OK"
+    },
+    "app.health.vital.units.mmHg": {
+      "decision": "OK"
+    },
+    "app.health.vital.units.bpm": {
+      "decision": "OK"
+    },
+    "app.health.vital.units.kg": {
+      "decision": "OK"
+    },
+    "app.health.vital.units.C": {
+      "decision": "OK"
+    },
+    "app.health.vital.units.mmol_L": {
+      "decision": "OK"
+    },
+    "app.health.vital.units.percent": {
+      "decision": "OK"
+    },
+    "app.health.vital.units.ml": {
+      "decision": "OK"
+    },
+    "app.health.vital.value": {
+      "decision": "OK"
+    },
+    "app.health.vital.systolic": {
+      "decision": "OK"
+    },
+    "app.health.vital.diastolic": {
+      "decision": "OK"
+    },
+    "app.health.vital.pulseOptional": {
+      "decision": "OK"
+    },
+    "app.health.vital.note": {
+      "decision": "OK"
+    },
+    "app.health.vital.save": {
+      "decision": "OK"
+    },
+    "app.health.vital.queueFull": {
+      "decision": "OK"
+    },
+    "app.health.vital.reading": {
+      "decision": "OK"
+    },
+    "app.health.vital.bpReading": {
+      "decision": "OK"
+    },
+    "app.health.vital.glucoseAsk": {
+      "decision": "OK"
+    },
+    "app.health.vital.glucoseMmol": {
+      "decision": "OK"
+    },
+    "app.health.vital.glucoseMgdl": {
+      "decision": "OK"
+    },
+    "app.health.vital.noValue": {
+      "decision": "OK"
+    },
+    "app.health.vital.deleteReading": {
+      "decision": "OK"
+    },
+    "app.health.vital.plausibleOnly": {
+      "decision": "OK"
+    },
+    "app.health.vital.refused": {
+      "decision": "OK"
+    },
+    "app.health.vital.refusedDismiss": {
+      "decision": "OK"
+    },
+    "app.health.vital.glucoseUnitIs": {
+      "decision": "Засах",
+      "text": "Сахарыг ммоль/л-ээр оруулна (мг/дл бол 18-д хуваана).",
+      "comment": "medical-reviewer засвар (2026.12.03)"
+    },
+    "app.health.vital.glucoseChange": {
+      "decision": "OK"
+    },
+    "app.health.vital.pendingSome": {
+      "decision": "OK"
+    },
+    "app.health.vital.waiting": {
+      "decision": "OK"
+    },
+    "app.health.vital.chartKind": {
+      "decision": "OK"
+    },
+    "app.health.vital.chartLabel": {
+      "decision": "OK"
+    },
+    "app.health.vital.chartBpLegend": {
+      "decision": "OK"
+    },
+    "app.health.vital.chartPeriod": {
+      "decision": "OK"
+    },
+    "app.health.loadFailed": {
+      "decision": "OK"
+    },
+    "app.health.deleteTitle": {
+      "decision": "OK"
+    },
+    "app.health.groups.care": {
+      "decision": "OK"
+    },
+    "app.health.groups.health": {
+      "decision": "OK"
+    },
+    "app.health.groups.share": {
+      "decision": "OK"
+    },
+    "app.health.groups.people": {
+      "decision": "OK"
+    },
+    "app.health.nka.hint": {
+      "decision": "OK"
+    },
+    "app.health.nka.confirmed": {
+      "decision": "OK"
+    },
+    "app.health.nka.confirm": {
+      "decision": "OK"
+    },
+    "app.health.nka.confirmTitle": {
+      "decision": "OK"
+    },
+    "app.health.nka.confirmBody": {
+      "decision": "OK"
+    },
+    "app.health.nka.clear": {
+      "decision": "OK"
+    },
+    "app.health.nka.clearTitle": {
+      "decision": "OK"
+    },
+    "app.health.nka.clearBody": {
+      "decision": "OK"
+    },
+    "app.health.nka.cancel": {
+      "decision": "OK"
+    },
+    "app.health.nka.rowHint": {
+      "decision": "OK"
+    },
+    "app.health.nka.hintReadOnly": {
+      "decision": "OK"
+    },
+    "app.health.nka.confirmAction": {
+      "decision": "OK"
+    },
+    "app.health.deleteAsk": {
+      "decision": "OK"
+    },
+    "app.health.deleteConfirm": {
+      "decision": "OK"
+    },
+    "app.health.deleteYes": {
+      "decision": "OK"
+    },
+    "app.emergency.steroidCard": {
+      "decision": "OK"
+    },
+    "app.emergency.title": {
+      "decision": "OK"
+    },
+    "app.emergency.open": {
+      "decision": "OK"
+    },
+    "app.emergency.openLabel": {
+      "decision": "OK"
+    },
+    "app.emergency.switchTo": {
+      "decision": "OK"
+    },
+    "app.emergency.switchToLabel": {
+      "decision": "OK"
+    },
+    "app.emergency.introTransplant": {
+      "decision": "OK"
+    },
+    "app.emergency.introTransplantOf": {
+      "decision": "OK"
+    },
+    "app.emergency.introOrgan.kidney": {
+      "decision": "OK"
+    },
+    "app.emergency.introOrgan.liver": {
+      "decision": "OK"
+    },
+    "app.emergency.introOrgan.heart": {
+      "decision": "OK"
+    },
+    "app.emergency.introOrgan.lung": {
+      "decision": "OK"
+    },
+    "app.emergency.introOrgan.pancreas": {
+      "decision": "OK"
+    },
+    "app.emergency.introOrgan.kidney_pancreas": {
+      "decision": "OK"
+    },
+    "app.emergency.introOrgan.intestine": {
+      "decision": "OK"
+    },
+    "app.emergency.introOrgan.cornea": {
+      "decision": "OK"
+    },
+    "app.emergency.introOrgan.hsct": {
+      "decision": "OK"
+    },
+    "app.emergency.name": {
+      "decision": "OK"
+    },
+    "app.emergency.birthDate": {
+      "decision": "OK"
+    },
+    "app.emergency.transplants": {
+      "decision": "OK"
+    },
+    "app.emergency.graft.functioning": {
+      "decision": "OK"
+    },
+    "app.emergency.graft.unknown": {
+      "decision": "OK"
+    },
+    "app.emergency.graft.failed": {
+      "decision": "OK"
+    },
+    "app.emergency.graft.removed": {
+      "decision": "OK"
+    },
+    "app.emergency.graft.failedInBody": {
+      "decision": "OK"
+    },
+    "app.emergency.followUp": {
+      "decision": "OK"
+    },
+    "app.emergency.bloodType": {
+      "decision": "OK"
+    },
+    "app.emergency.bloodNote": {
+      "decision": "OK"
+    },
+    "app.emergency.bloodConflict": {
+      "decision": "OK"
+    },
+    "app.emergency.bloodHsct": {
+      "decision": "OK"
+    },
+    "app.emergency.meds": {
+      "decision": "OK"
+    },
+    "app.emergency.category.immunosuppressant": {
+      "decision": "OK"
+    },
+    "app.emergency.category.corticosteroid": {
+      "decision": "OK"
+    },
+    "app.emergency.doseNote": {
+      "decision": "OK"
+    },
+    "app.emergency.noDose": {
+      "decision": "OK"
+    },
+    "app.emergency.upcoming": {
+      "decision": "OK"
+    },
+    "app.emergency.endsOn": {
+      "decision": "OK"
+    },
+    "app.emergency.noDosed": {
+      "decision": "OK"
+    },
+    "app.emergency.strength": {
+      "decision": "OK"
+    },
+    "app.emergency.otherMeds": {
+      "decision": "OK"
+    },
+    "app.emergency.allergies": {
+      "decision": "OK"
+    },
+    "app.emergency.noAllergy": {
+      "decision": "OK"
+    },
+    "app.emergency.contacts": {
+      "decision": "OK"
+    },
+    "app.emergency.notRecorded": {
+      "decision": "OK"
+    },
+    "app.emergency.updated": {
+      "decision": "OK"
+    },
+    "app.emergency.offline": {
+      "decision": "OK"
+    },
+    "app.emergency.noCopy": {
+      "decision": "OK"
+    },
+    "app.emergency.disclaimer": {
+      "decision": "OK"
+    },
+    "app.emergency.introImmunosuppressed": {
+      "decision": "OK"
+    },
+    "app.emergency.graftLabel": {
+      "decision": "OK"
+    },
+    "app.emergency.noProfile": {
+      "decision": "OK"
+    },
+    "app.emergency.backToLock": {
+      "decision": "OK"
+    },
+    "app.emergency.saved": {
+      "decision": "OK"
+    },
+    "app.emergency.unlocked.openHint": {
+      "decision": "OK"
+    },
+    "app.emergency.unlocked.body": {
+      "decision": "OK"
+    },
+    "app.emergency.unlocked.risk": {
+      "decision": "OK"
+    },
+    "app.emergency.unlocked.switch": {
+      "decision": "OK"
+    },
+    "app.emergency.unlocked.noProfile": {
+      "decision": "OK"
+    },
+    "app.emergency.unlocked.failed": {
+      "decision": "OK"
+    },
+    "app.emergency.unlocked.noLock": {
+      "decision": "OK"
+    },
+    "app.emergency.unlocked.phoneLock": {
+      "decision": "OK"
+    },
+    "app.emergency.unlocked.view": {
+      "decision": "OK"
+    },
+    "app.emergency.unlocked.offerTitle": {
+      "decision": "OK"
+    },
+    "app.emergency.unlocked.offerYes": {
+      "decision": "OK"
+    },
+    "app.emergency.unlocked.offerNo": {
+      "decision": "OK"
+    },
+    "app.emergency.unlocked.offerLater": {
+      "decision": "OK"
+    },
+    "app.emergency.lockOpen": {
+      "decision": "OK"
+    },
+    "app.emergency.lockOpenLabel": {
+      "decision": "OK"
+    },
+    "app.emergency.export.wallet": {
+      "decision": "OK"
+    },
+    "app.emergency.export.walletLabel": {
+      "decision": "OK"
+    },
+    "app.emergency.export.wallpaper": {
+      "decision": "OK"
+    },
+    "app.emergency.export.wallpaperHint": {
+      "decision": "OK"
+    },
+    "app.emergency.export.medicalId": {
+      "decision": "OK"
+    },
+    "app.emergency.export.medicalIdHint": {
+      "decision": "OK"
+    },
+    "app.emergency.export.failed": {
+      "decision": "OK"
+    },
+    "app.emergency.export.unavailable": {
+      "decision": "OK"
+    },
+    "app.emergency.wallpaper.warning": {
+      "decision": "OK"
+    },
+    "app.emergency.wallpaper.intro": {
+      "decision": "OK"
+    },
+    "app.emergency.wallpaper.showName": {
+      "decision": "OK"
+    },
+    "app.emergency.wallpaper.showBirthDate": {
+      "decision": "OK"
+    },
+    "app.emergency.wallpaper.inEnglish": {
+      "decision": "OK"
+    },
+    "app.emergency.wallpaper.inMongolian": {
+      "decision": "OK"
+    },
+    "app.emergency.wallpaper.tooLong": {
+      "decision": "OK"
+    },
+    "app.emergency.wallpaper.share": {
+      "decision": "OK"
+    },
+    "app.emergency.wallpaper.howTo": {
+      "decision": "OK"
+    },
+    "app.emergency.wallpaper.failed": {
+      "decision": "OK"
+    },
+    "app.emergency.wallpaper.unavailable": {
+      "decision": "OK"
+    },
+    "app.emergency.wallpaper.previewLabel": {
+      "decision": "OK"
+    },
+    "app.emergency.wallpaper.shareNote": {
+      "decision": "OK"
+    },
+    "app.emergency.medicalId.intro": {
+      "decision": "OK"
+    },
+    "app.emergency.medicalId.iosTitle": {
+      "decision": "OK"
+    },
+    "app.emergency.medicalId.ios1": {
+      "decision": "OK"
+    },
+    "app.emergency.medicalId.ios2": {
+      "decision": "OK"
+    },
+    "app.emergency.medicalId.ios3": {
+      "decision": "OK"
+    },
+    "app.emergency.medicalId.ios4": {
+      "decision": "OK"
+    },
+    "app.emergency.medicalId.androidTitle": {
+      "decision": "OK"
+    },
+    "app.emergency.medicalId.android1": {
+      "decision": "OK"
+    },
+    "app.emergency.medicalId.android2": {
+      "decision": "OK"
+    },
+    "app.emergency.medicalId.android3": {
+      "decision": "OK"
+    },
+    "app.emergency.medicalId.copyTitle": {
+      "decision": "OK"
+    },
+    "app.emergency.medicalId.noCard": {
+      "decision": "OK"
+    },
+    "app.emergency.medicalId.keepCurrent": {
+      "decision": "OK"
+    },
+    "app.emergency.medicalId.inEnglish": {
+      "decision": "OK"
+    },
+    "app.emergency.medicalId.inMongolian": {
+      "decision": "OK"
+    },
+    "app.emergency.transplantBlood": {
+      "decision": "OK"
+    },
+    "app.emergency.aboIncompatible": {
+      "decision": "OK"
+    },
+    "app.emergency.cmv": {
+      "decision": "OK"
+    },
+    "app.emergency.sero.pos": {
+      "decision": "OK"
+    },
+    "app.emergency.sero.neg": {
+      "decision": "OK"
+    },
+    "app.emergency.sero.unknown": {
+      "decision": "OK"
+    },
+    "app.emergency.unknownValue": {
+      "decision": "OK"
+    },
+    "app.emergency.recentlyStopped": {
+      "decision": "OK"
+    },
+    "app.emergency.recentStop": {
+      "decision": "OK"
+    },
+    "app.emergency.transplantBloodBefore": {
+      "decision": "OK"
+    },
+    "app.emergency.noKnownAllergy": {
+      "decision": "OK"
+    },
+    "app.emergency.steroidCardTitle": {
+      "decision": "OK"
+    },
+    "app.emergency.steroidCardByDoctor": {
+      "decision": "OK"
+    },
+    "app.emergency.steroidCardBySelf": {
+      "decision": "OK"
+    },
+    "app.about.title": {
+      "decision": "OK"
+    },
+    "app.about.open": {
+      "decision": "OK"
+    },
+    "app.about.hint": {
+      "decision": "OK"
+    },
+    "app.about.purposeTitle": {
+      "decision": "OK"
+    },
+    "app.about.purpose": {
+      "decision": "OK"
+    },
+    "app.about.notTitle": {
+      "decision": "OK"
+    },
+    "app.about.not": {
+      "decision": "OK"
+    },
+    "app.about.reliability": {
+      "decision": "OK"
+    },
+    "app.about.emergency": {
+      "decision": "OK"
+    },
+    "app.about.call103": {
+      "decision": "OK"
+    },
+    "app.about.privacyTitle": {
+      "decision": "OK"
+    },
+    "app.about.privacy": {
+      "decision": "OK"
+    },
+    "app.about.privacyFailed": {
+      "decision": "OK"
+    },
+    "app.about.support": {
+      "decision": "OK"
+    },
+    "app.about.version": {
+      "decision": "OK"
+    },
+    "web.home.doctor": {
+      "decision": "Засах",
+      "text": "Линкийг бүтнээр нь (таслахгүйгээр) нээгээд, өвчтөний тусад нь (жишээ нь амаар) өгсөн 6 оронтой PIN кодыг оруулна уу. Мэдээллийг өвчтөн өөрөө оруулсан эсвэл AI-аар уншуулаад өөрөө баталсан тул шийдвэр гаргахдаа эх хариутай тулгана уу. Апп-д бүртгэлтэй эмч «Эмчийн самбар»-т нууц үгээрээ, утсандаа QR баталж нэвтэрнэ; өвчтөний зөвшөөрсөн мэдээллийг л, зөвшөөрсөн хугацаанд нь харна.",
+      "comment": "medical-reviewer засвар (2026.12.03)"
+    },
+    "web.share.title": {
+      "decision": "OK"
+    },
+    "web.share.intro": {
+      "decision": "OK"
+    },
+    "web.share.pin": {
+      "decision": "OK"
+    },
+    "web.share.pinHint": {
+      "decision": "OK"
+    },
+    "web.share.open": {
+      "decision": "OK"
+    },
+    "web.share.opening": {
+      "decision": "OK"
+    },
+    "web.share.openFailed": {
+      "decision": "OK"
+    },
+    "web.share.tooMany": {
+      "decision": "OK"
+    },
+    "web.share.noLink": {
+      "decision": "OK"
+    },
+    "web.share.endedTitle": {
+      "decision": "OK"
+    },
+    "web.share.ended": {
+      "decision": "OK"
+    },
+    "web.share.noSession": {
+      "decision": "OK"
+    },
+    "web.share.recordOf": {
+      "decision": "OK"
+    },
+    "web.share.until": {
+      "decision": "OK"
+    },
+    "web.share.range": {
+      "decision": "OK"
+    },
+    "web.share.disclaimer": {
+      "decision": "OK"
+    },
+    "web.share.end": {
+      "decision": "OK"
+    },
+    "web.share.sections.summary": {
+      "decision": "OK"
+    },
+    "web.share.sections.labs": {
+      "decision": "OK"
+    },
+    "web.share.sections.meds": {
+      "decision": "OK"
+    },
+    "web.share.sections.transplant": {
+      "decision": "OK"
+    },
+    "web.share.sections.events": {
+      "decision": "OK"
+    },
+    "web.share.sections.vitals": {
+      "decision": "OK"
+    },
+    "web.share.birthDate": {
+      "decision": "OK"
+    },
+    "web.share.allergies": {
+      "decision": "OK"
+    },
+    "web.share.noAllergies": {
+      "decision": "OK"
+    },
+    "web.share.noKnownAllergies": {
+      "decision": "OK"
+    },
+    "web.share.none": {
+      "decision": "OK"
+    },
+    "web.share.organ": {
+      "decision": "OK"
+    },
+    "web.share.date": {
+      "decision": "OK"
+    },
+    "web.share.transplantField.hospital": {
+      "decision": "OK"
+    },
+    "web.share.transplantField.donor": {
+      "decision": "OK"
+    },
+    "web.share.transplantField.bloodTypes": {
+      "decision": "OK"
+    },
+    "web.share.transplantField.cmv": {
+      "decision": "OK"
+    },
+    "web.share.transplantField.ebv": {
+      "decision": "OK"
+    },
+    "web.share.transplantField.primaryDisease": {
+      "decision": "OK"
+    },
+    "web.share.transplantField.induction": {
+      "decision": "OK"
+    },
+    "web.share.transplantField.graft": {
+      "decision": "OK"
+    },
+    "web.share.transplantField.followUp": {
+      "decision": "OK"
+    },
+    "web.share.medDates": {
+      "decision": "OK"
+    },
+    "web.share.doseFrom": {
+      "decision": "OK"
+    },
+    "web.share.when": {
+      "decision": "OK"
+    },
+    "web.share.test": {
+      "decision": "OK"
+    },
+    "web.share.value": {
+      "decision": "OK"
+    },
+    "web.share.reference": {
+      "decision": "OK"
+    },
+    "web.share.flag": {
+      "decision": "OK"
+    },
+    "web.share.measure": {
+      "decision": "OK"
+    },
+    "web.share.critical": {
+      "decision": "OK"
+    },
+    "web.share.medSince": {
+      "decision": "OK"
+    },
+    "web.share.rangeFrom": {
+      "decision": "OK"
+    },
+    "web.share.rangeTo": {
+      "decision": "OK"
+    },
+    "web.share.notShared": {
+      "decision": "OK"
+    },
+    "web.home.title": {
+      "decision": "OK"
+    },
+    "web.home.lead": {
+      "decision": "OK"
+    },
+    "web.home.whatTitle": {
+      "decision": "OK"
+    },
+    "web.home.what": {
+      "decision": "OK"
+    },
+    "web.home.limitsTitle": {
+      "decision": "OK"
+    },
+    "web.home.limits": {
+      "decision": "OK"
+    },
+    "web.home.accessTitle": {
+      "decision": "OK"
+    },
+    "web.home.access": {
+      "decision": "OK"
+    },
+    "web.home.doctorTitle": {
+      "decision": "OK"
+    },
+    "web.home.switchTo": {
+      "decision": "OK"
+    },
+    "web.home.nav": {
+      "decision": "OK"
+    },
+    "web.doctor.title": {
+      "decision": "OK"
+    },
+    "web.doctor.loginTitle": {
+      "decision": "OK"
+    },
+    "web.doctor.username": {
+      "decision": "OK"
+    },
+    "web.doctor.password": {
+      "decision": "OK"
+    },
+    "web.doctor.continue": {
+      "decision": "OK"
+    },
+    "web.doctor.scanTitle": {
+      "decision": "OK"
+    },
+    "web.doctor.scanSteps": {
+      "decision": "OK"
+    },
+    "web.doctor.qrAlt": {
+      "decision": "OK"
+    },
+    "web.doctor.waiting": {
+      "decision": "OK"
+    },
+    "web.doctor.until": {
+      "decision": "OK"
+    },
+    "web.doctor.codeEnded": {
+      "decision": "OK"
+    },
+    "web.doctor.restart": {
+      "decision": "OK"
+    },
+    "web.doctor.ended": {
+      "decision": "OK"
+    },
+    "web.doctor.sharedComputer": {
+      "decision": "OK"
+    },
+    "web.doctor.idle": {
+      "decision": "OK"
+    },
+    "web.doctor.signOut": {
+      "decision": "OK"
+    },
+    "web.doctor.brand": {
+      "decision": "OK"
+    },
+    "web.doctor.area": {
+      "decision": "OK"
+    },
+    "web.doctor.skip": {
+      "decision": "OK"
+    },
+    "web.doctor.patients": {
+      "decision": "OK"
+    },
+    "web.doctor.patientsCount": {
+      "decision": "OK"
+    },
+    "web.doctor.search": {
+      "decision": "OK"
+    },
+    "web.doctor.noMatch": {
+      "decision": "OK"
+    },
+    "web.doctor.emptyTitle": {
+      "decision": "OK"
+    },
+    "web.doctor.emptyBody": {
+      "decision": "OK"
+    },
+    "web.doctor.yourUsername": {
+      "decision": "OK"
+    },
+    "web.doctor.born": {
+      "decision": "OK"
+    },
+    "web.doctor.sex.male": {
+      "decision": "OK"
+    },
+    "web.doctor.sex.female": {
+      "decision": "OK"
+    },
+    "web.doctor.sex.unknown": {
+      "decision": "OK"
+    },
+    "web.doctor.minor": {
+      "decision": "OK"
+    },
+    "web.doctor.accessUntil": {
+      "decision": "OK"
+    },
+    "web.doctor.accessOpen": {
+      "decision": "OK"
+    },
+    "web.doctor.attentionCount": {
+      "decision": "OK"
+    },
+    "web.doctor.open": {
+      "decision": "OK"
+    },
+    "web.doctor.backToList": {
+      "decision": "OK"
+    },
+    "web.doctor.viewNoted": {
+      "decision": "OK"
+    },
+    "web.doctor.attentionTitle": {
+      "decision": "OK"
+    },
+    "web.doctor.attentionHint": {
+      "decision": "OK"
+    },
+    "web.doctor.keyTitle": {
+      "decision": "OK"
+    },
+    "web.doctor.keyHint": {
+      "decision": "OK"
+    },
+    "web.doctor.noResults": {
+      "decision": "OK"
+    },
+    "web.doctor.reference": {
+      "decision": "OK"
+    },
+    "web.doctor.noReference": {
+      "decision": "OK"
+    },
+    "web.doctor.possiblyCritical": {
+      "decision": "OK"
+    },
+    "web.doctor.allergiesTitle": {
+      "decision": "OK"
+    },
+    "web.doctor.noAllergiesRecorded": {
+      "decision": "OK"
+    },
+    "web.doctor.nka": {
+      "decision": "OK"
+    },
+    "web.doctor.transplantTitle": {
+      "decision": "OK"
+    },
+    "web.doctor.noTransplant": {
+      "decision": "OK"
+    },
+    "web.doctor.medsTitle": {
+      "decision": "OK"
+    },
+    "web.doctor.noMeds": {
+      "decision": "OK"
+    },
+    "web.doctor.medSince": {
+      "decision": "OK"
+    },
+    "web.doctor.steroidCard": {
+      "decision": "OK"
+    },
+    "web.doctor.steroidBy": {
+      "decision": "OK"
+    },
+    "web.doctor.steroidSelf": {
+      "decision": "OK"
+    },
+    "web.doctor.loadFailed": {
+      "decision": "OK"
+    },
+    "web.doctor.notFoundTitle": {
+      "decision": "OK"
+    },
+    "web.doctor.notFoundBody": {
+      "decision": "OK"
+    },
+    "web.doctor.attentionUnknown": {
+      "decision": "OK"
+    },
+    "web.doctor.sectionFailed": {
+      "decision": "OK"
+    },
+    "web.doctor.listFailed": {
+      "decision": "OK"
+    },
+    "web.doctor.steroidByDoctor": {
+      "decision": "OK"
+    },
+    "web.doctor.medsHint": {
+      "decision": "OK"
+    },
+    "web.doctor.noDose": {
+      "decision": "OK"
+    },
+    "web.doctor.previous": {
+      "decision": "OK"
+    },
+    "web.doctor.lastResult": {
+      "decision": "OK"
+    },
+    "web.doctor.noResultYet": {
+      "decision": "OK"
+    },
+    "web.doctor.bornUnknown": {
+      "decision": "OK"
+    },
+    "web.doctor.loading": {
+      "decision": "OK"
+    },
+    "web.doctor.errorTitle": {
+      "decision": "OK"
+    },
+    "web.doctor.errorBody": {
+      "decision": "OK"
+    },
+    "web.doctor.retry": {
+      "decision": "OK"
+    },
+    "web.doctor.colPatient": {
+      "decision": "OK"
+    },
+    "web.doctor.colTransplant": {
+      "decision": "OK"
+    },
+    "web.doctor.colAttention": {
+      "decision": "OK"
+    },
+    "web.doctor.colAccess": {
+      "decision": "OK"
+    },
+    "web.doctor.identity": {
+      "decision": "OK"
+    },
+    "web.doctor.tabsLabel": {
+      "decision": "OK"
+    },
+    "web.doctor.tabOverview": {
+      "decision": "OK"
+    },
+    "web.doctor.tabTrends": {
+      "decision": "OK"
+    },
+    "web.doctor.tabTimeline": {
+      "decision": "OK"
+    },
+    "web.doctor.tabResults": {
+      "decision": "OK"
+    },
+    "web.doctor.trendsPick": {
+      "decision": "OK"
+    },
+    "web.doctor.trendsPickHint": {
+      "decision": "OK"
+    },
+    "web.doctor.trendsTests": {
+      "decision": "OK"
+    },
+    "web.doctor.trendsResults": {
+      "decision": "OK"
+    },
+    "web.doctor.chartTable": {
+      "decision": "OK"
+    },
+    "web.doctor.colDate": {
+      "decision": "OK"
+    },
+    "web.doctor.colValue": {
+      "decision": "OK"
+    },
+    "web.doctor.colRange": {
+      "decision": "OK"
+    },
+    "web.doctor.colFlag": {
+      "decision": "OK"
+    },
+    "web.doctor.colLab": {
+      "decision": "OK"
+    },
+    "web.doctor.notDrawnPoint": {
+      "decision": "OK"
+    },
+    "web.doctor.more": {
+      "decision": "OK"
+    },
+    "web.doctor.resultsTitle": {
+      "decision": "OK"
+    },
+    "web.doctor.resultsHint": {
+      "decision": "OK"
+    },
+    "web.doctor.reportTitle": {
+      "decision": "OK"
+    },
+    "web.doctor.reportCollected": {
+      "decision": "OK"
+    },
+    "web.doctor.reportCollectedByUser": {
+      "decision": "OK"
+    },
+    "web.doctor.reportBackToResults": {
+      "decision": "OK"
+    },
+    "web.doctor.colTest": {
+      "decision": "OK"
+    },
+    "web.doctor.reportNotFound": {
+      "decision": "OK"
+    },
+    "web.doctor.chartLegend": {
+      "decision": "OK"
+    },
+    "web.doctor.lastResultLabel": {
+      "decision": "OK"
+    },
+    "web.doctor.keyBand": {
+      "decision": "OK"
+    },
+    "web.doctor.keyNormal": {
+      "decision": "OK"
+    },
+    "web.doctor.keyHigh": {
+      "decision": "OK"
+    },
+    "web.doctor.keyLow": {
+      "decision": "OK"
+    },
+    "web.doctor.keyCritical": {
+      "decision": "OK"
+    },
+    "web.doctor.keyHollow": {
+      "decision": "OK"
+    },
+    "web.doctor.tabClinical": {
+      "decision": "OK"
+    },
+    "web.doctor.pdf": {
+      "decision": "OK"
+    },
+    "web.doctor.pdfFailed": {
+      "decision": "OK"
+    },
+    "web.doctor.check": {
+      "decision": "OK"
+    },
+    "web.doctor.edit": {
+      "decision": "OK"
+    },
+    "app.consent.title": {
+      "decision": "OK"
+    },
+    "app.consent.intro": {
+      "decision": "OK"
+    },
+    "app.consent.updated": {
+      "decision": "OK"
+    },
+    "app.consent.draft": {
+      "decision": "OK"
+    },
+    "app.consent.required": {
+      "decision": "OK"
+    },
+    "app.consent.optional": {
+      "decision": "OK"
+    },
+    "app.consent.readMore": {
+      "decision": "OK"
+    },
+    "app.consent.readLess": {
+      "decision": "OK"
+    },
+    "app.consent.continue": {
+      "decision": "OK"
+    },
+    "app.consent.needAll": {
+      "decision": "OK"
+    },
+    "app.consent.decline": {
+      "decision": "OK"
+    },
+    "app.consent.declined": {
+      "decision": "OK"
+    },
+    "app.consent.backToConsents": {
+      "decision": "OK"
+    },
+    "app.consent.outdated": {
+      "decision": "OK"
+    },
+    "app.consent.terms.title": {
+      "decision": "OK"
+    },
+    "app.consent.terms.summary": {
+      "decision": "OK"
+    },
+    "app.consent.terms.body": {
+      "decision": "OK"
+    },
+    "app.consent.privacy.title": {
+      "decision": "OK"
+    },
+    "app.consent.privacy.summary": {
+      "decision": "OK"
+    },
+    "app.consent.privacy.body": {
+      "decision": "OK"
+    },
+    "app.consent.sensitive_data.title": {
+      "decision": "OK"
+    },
+    "app.consent.sensitive_data.summary": {
+      "decision": "OK"
+    },
+    "app.consent.sensitive_data.body": {
+      "decision": "OK"
+    },
+    "app.consent.ai.title": {
+      "decision": "OK"
+    },
+    "app.consent.ai.summary": {
+      "decision": "OK"
+    },
+    "app.consent.ai.body": {
+      "decision": "OK"
+    },
+    "app.consent.caregiver.title": {
+      "decision": "OK"
+    },
+    "app.consent.caregiver.summary": {
+      "decision": "OK"
+    },
+    "app.consent.caregiver.body": {
+      "decision": "OK"
+    },
+    "app.consent.missingOne": {
+      "decision": "OK"
+    },
+    "app.consent.appOutdated": {
+      "decision": "OK"
+    },
+    "app.consentSettings.title": {
+      "decision": "OK"
+    },
+    "app.consentSettings.open": {
+      "decision": "OK"
+    },
+    "app.consentSettings.hint": {
+      "decision": "OK"
+    },
+    "app.consentSettings.given": {
+      "decision": "OK"
+    },
+    "app.consentSettings.notGiven": {
+      "decision": "OK"
+    },
+    "app.consentSettings.withdraw": {
+      "decision": "OK"
+    },
+    "app.consentSettings.withdrawLabel": {
+      "decision": "OK"
+    },
+    "app.consentSettings.withdrawTitle": {
+      "decision": "OK"
+    },
+    "app.consentSettings.withdrawBody": {
+      "decision": "OK"
+    },
+    "app.consentSettings.withdrawConfirm": {
+      "decision": "OK"
+    },
+    "app.consentSettings.caregiverWithdrawTitle": {
+      "decision": "OK"
+    },
+    "app.consentSettings.caregiverWithdrawBody": {
+      "decision": "OK"
+    },
+    "app.consentSettings.caregiverWithdrawConfirm": {
+      "decision": "OK"
+    },
+    "app.deleteAccount.title": {
+      "decision": "OK"
+    },
+    "app.deleteAccount.open": {
+      "decision": "OK"
+    },
+    "app.deleteAccount.what": {
+      "decision": "OK"
+    },
+    "app.deleteAccount.shared": {
+      "decision": "OK"
+    },
+    "app.deleteAccount.undo": {
+      "decision": "OK"
+    },
+    "app.deleteAccount.password": {
+      "decision": "OK"
+    },
+    "app.deleteAccount.passwordWrong": {
+      "decision": "OK"
+    },
+    "app.deleteAccount.submit": {
+      "decision": "OK"
+    },
+    "app.deleteAccount.confirmTitle": {
+      "decision": "OK"
+    },
+    "app.deleteAccount.confirmBody": {
+      "decision": "OK"
+    },
+    "app.deleteAccount.confirm": {
+      "decision": "OK"
+    },
+    "app.deleteAccount.hint": {
+      "decision": "OK"
+    }
+  },
+  "applied": "2026.12.03 — 11 засвар mn/en-д орсон (9 шийдвэр + medical-reviewer M1, L1–L5)"
+}

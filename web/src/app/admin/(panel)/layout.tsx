@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
+import { Brand } from "@/components/site";
 import { Button } from "@/components/ui";
 import { adminApi, failure } from "@/lib/server/api";
 
@@ -26,14 +27,14 @@ export default async function PanelLayout({ children }: LayoutProps<"/admin">) {
       >
         {t("nav.skip")}
       </a>
-      <header className="border-b border-slate-300 bg-white print:hidden">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-4 p-3">
-          <span className="font-bold">{t("title")}</span>
+      <header className="border-b border-ink-line bg-white print:hidden">
+        <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2 sm:px-8">
+          <Brand area={t("title")} href="/admin/users" />
           <NavLinks
             label={t("nav.main")}
             items={nav.filter((item) => item.show).map(({ href, label }) => ({ href, label }))}
           />
-          <span className="ml-auto text-sm text-slate-700">
+          <span className="ml-auto text-[13px] text-ink-soft">
             {t("nav.signed_in_as", { role: t(`role.${me?.role ?? "support"}`) })}
           </span>
           <form action={signOut}>
@@ -46,7 +47,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/admin">) {
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4 print:p-0"
+        className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-8 print:p-0"
       >
         {children}
       </main>
