@@ -34,6 +34,7 @@ create or replace function maint_purge_deleted_users(p_limit int) returns setof 
 language plpgsql volatile {_DEFINER} as $$
 declare
   uid uuid;
+  ref uuid;
 begin
   for uid in
     select id from public.users
@@ -45,11 +46,14 @@ begin
     begin  -- a subtransaction per account: one failure is reported, the rest go on
     -- the consents, anonymised, before the profiles they may point to go (Q15)
     -- dates only: an exact time would match the account's audit rows (security review M1)
+    -- one random number per account, drawn once (a volatile call in the query could be drawn
+    -- again for each row)
+    ref := gen_random_uuid();
     insert into public.consent_archive
         (subject_ref, kind, version, granted, for_profile, given_on, archived_on)
-      select r.ref, c.kind, c.version, c.granted, c.patient_id is not null,
+      select ref, c.kind, c.version, c.granted, c.patient_id is not null,
              (c.created_at at time zone 'UTC')::date, (now() at time zone 'UTC')::date
-      from public.consents c cross join (select gen_random_uuid() as ref) r
+      from public.consents c
       where c.user_id = uid;
     -- the profiles this user owns, with everything recorded on them (cascades)
     delete from public.patients p
