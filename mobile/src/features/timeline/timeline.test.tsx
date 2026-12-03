@@ -221,7 +221,7 @@ test("the timeline says each entry as recorded: planned, the stop day, counts, a
   expect(await screen.findByText("Програф — энэ өдрөөс эхлэн уухгүй")).toBeOnTheScreen();
   expect(screen.getByText(/^Төлөвлөсөн · /)).toBeOnTheScreen();
   // counts, never "all fine"
-  expect(screen.getByText("Хязгаараас гадуур гэж тэмдэглэгдсэн: 1 / 4")).toBeOnTheScreen();
+  expect(screen.getByText("Лавлах хэмжээнээс гадуур: 1 / 4")).toBeOnTheScreen();
   expect(screen.getByText("Лавлахтай тулгаагүй: 2")).toBeOnTheScreen();
   // a transplant known only to the year sits under its year, not January
   expect(screen.getByText("2021 он")).toBeOnTheScreen();

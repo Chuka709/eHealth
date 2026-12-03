@@ -140,8 +140,8 @@ _Нийт 1211 текст._
 | Түлхүүр | Монгол | English | Санал |
 |---|---|---|---|
 | `loading` | Шинжилгээний хариу ачаалж байна… | Loading lab results… | |
-| `attention` | Хязгаараас гадуур эсвэл лаборатори тэмдэглэсэн | Outside the range or marked by the lab | |
-| `attentionHint` | Сүүлийн 90 хоногийн хариунаас хариу дээрх хязгаараас гадуур, эсвэл лаборатори тэмдэглэсэн утгууд. Хариугаа эмчтэйгээ ярилцана уу. | Values from the last 90 days that the result marked outside its range, or that the lab marked. Talk them over with your doctor. | |
+| `attention` | Лавлах хэмжээнээс гадуур эсвэл лаборатори тэмдэглэсэн | Outside the reference range or marked by the lab | |
+| `attentionHint` | Сүүлийн 90 хоногийн хариунаас хариу дээрх лавлах хэмжээнээс гадуур, эсвэл лаборатори тэмдэглэсэн утгууд. Хариугаа эмчтэйгээ ярилцана уу. | Values from the last 90 days that the result marked outside its reference range, or that the lab marked. Talk them over with your doctor. | |
 | `cards` | Гол үзүүлэлтүүд | Key results | |
 | `noDefaults` | Шилжүүлэн суулгалтаа бүртгэвэл эрхтэнд тохирох гол үзүүлэлтүүд энд гарна. Картаа өөрөө ч сонгож болно. | Once you record your transplant, the key results for the organ appear here. You can also choose the cards yourself. | |
 | `noneChosen` | Карт сонгоогүй байна. | No cards chosen. | |
@@ -233,14 +233,14 @@ _Нийт 1211 текст._
 | `dayMonth` | {year}.{month} (өдөр тодорхойгүй) | {year}.{month} (day not known) | |
 | `planned` | Төлөвлөсөн | Planned | |
 | `transplant` | Шилжүүлэн суулгалт: {organ} | Transplant: {organ} | |
-| `graft` | Залгаасны төлөв: {status} | Graft status: {status} | |
+| `graft` | Шилжүүлсэн эрхтний төлөв: {status} | Transplanted organ status: {status} | |
 | `started` | {name} — эхэлсэн | {name} - started | |
 | `stopped` | {name} — энэ өдрөөс эхлэн уугаагүй | {name} - not taken from this day | |
 | `changed` | {name} — тун эсвэл хуваарь шинэчлэгдсэн | {name} - dose or schedule updated | |
 | `until` | Дууссан: {date} | Ended: {date} | |
 | `report` | Шинжилгээний хариу | Lab result | |
 | `results` | {count} утга | {count} values | |
-| `flagged` | Хязгаараас гадуур гэж тэмдэглэгдсэн: {flagged} / {count} | Marked outside the range: {flagged} / {count} | |
+| `flagged` | Лавлах хэмжээнээс гадуур: {flagged} / {count} | Outside the reference range: {flagged} / {count} | |
 | `unflagged` | Лавлахтай тулгаагүй: {count} | Not checked against a range: {count} | |
 | `typed` | Гараар оруулсан | Typed in | |
 | `compare` | Хоёр хариу харьцуулах | Compare two results | |
@@ -297,7 +297,7 @@ _Нийт 1211 текст._
 | `level.labsMixed` | Утгууд өөр лабуудаас ({labs}) — хэмжих арга ялгаатай байж болзошгүй тул CV%-д нөлөөлж болно. | Values come from different labs ({labs}) — their methods may differ, which can affect CV%. | |
 | `level.labUnknown` | {n} утгын лаб тодорхойгүй — өөр лабынх байж болзошгүй. | {n, plural, one {# value has} other {# values have}} no lab named — it may come from another lab. | |
 | `targets.title` | Эмчийн зорилт | Doctor's targets | |
-| `targets.hint` | Зорилт тогтоосон шинжилгээнд утга зорилтоос гадуур бол лабын лавлахаас гадна «зорилтоос гадуур» гэж тэмдэглэнэ. | For a test with a target, a value outside it is marked "outside target" besides the lab's reference range. | |
+| `targets.hint` | Зорилт тогтоосон шинжилгээний утга зорилтоос гадуур бол лабын лавлах хэмжээний тэмдэглэгээн дээр «зорилтоос гадуур» гэж нэмж тэмдэглэнэ. | For a test with a target, a value outside it is also marked "outside target", in addition to the lab's reference range flag. | |
 | `targets.none` | Эмч зорилт тогтоогоогүй байна. | No targets set by a doctor. | |
 | `targets.between` | {low} – {high} {unit} | {low} – {high} {unit} | |
 | `targets.atLeast` | Доод хязгаар {low} {unit} | Lower limit {low} {unit} | |
@@ -430,7 +430,7 @@ _Нийт 1211 текст._
 | `form.daily` | Өдөр бүр | Every day | |
 | `form.weekly` | Долоо хоногийн тодорхой өдрүүдэд | On certain days of the week | |
 | `form.prn` | Шаардлагатай үед | When needed | |
-| `form.unsupported` | Өдөр алгасах, N хоног тутам гэх мэт хуваарь одоогоор дэмжигдэхгүй. «Шаардлагатай үед» сонгоод зааварт бичнэ үү — ингэвэл сануулга ирэхгүй. | Schedules like every other day or every N days are not supported yet. Choose “When needed” and write it in the instructions — no reminders will come then. | |
+| `form.unsupported` | Өдөр алгасах, N хоног тутам гэх мэт хуваарь одоогоор дэмжигдэхгүй. «Шаардлагатай үед» сонгоод зааварт бичнэ үү — ингэвэл сануулга ирэхгүй. Тун алгасахгүйн тулд утасныхаа сэрүүлэг гэх мэт өөр сануулга ашиглаарай. | Schedules like every other day or every N days are not supported yet. Choose “When needed” and write it in the instructions — no reminders will come then. To avoid missing a dose, use another reminder, such as your phone's alarm. | |
 | `form.days` | Аль өдрүүдэд? | Which days? | |
 | `form.times` | Уух цаг ба тун | Times and doses | |
 | `form.amount` | {n}-р цагийн тун | Dose at time {n} | |
@@ -817,7 +817,7 @@ _Нийт 1211 текст._
 | `event.edit` | Үйл явдал | Event | |
 | `event.kind` | Төрөл | Kind | |
 | `event.kinds.biopsy` | Биопси | Biopsy | |
-| `event.kinds.rejection` | Татгалзал | Rejection | |
+| `event.kinds.rejection` | Гологдол | Rejection | |
 | `event.kinds.infection` | Халдвар | Infection | |
 | `event.kinds.hospitalization` | Хэвтэн эмчлүүлэлт | Hospital stay | |
 | `event.kinds.dialysis` | Диализ | Dialysis | |
@@ -926,13 +926,13 @@ _Нийт 1211 текст._
 | `vital.glucoseAsk` | Таны сахар хэмжигч ямар нэгжээр харуулдаг вэ? | Which unit does your glucose meter show? | |
 | `vital.glucoseMmol` | ммоль/л (жишээ нь 5,6) | mmol/L (for example 5.6) | |
 | `vital.glucoseMgdl` | мг/дл (жишээ нь 100) | mg/dL (for example 100) | |
-| `vital.glucoseMgdlNote` | Энэ апп сахарыг зөвхөн ммоль/л-ээр хадгална. Мг/дл-ээр харуулсан утгыг энд оруулахгүй. Хэмжигчээ ммоль/л болгох талаар эмчээсээ асууна уу. | This app keeps glucose in mmol/L only. A value shown in mg/dL is not entered here. Ask your doctor about setting your meter to mmol/L. | |
+| `vital.glucoseMgdlNote` | Энэ апп сахарыг зөвхөн ммоль/л-ээр хадгална. Хэмжигч тань мг/дл-ээр харуулдаг бол тоог 18-д хувааж, таслалаас хойш нэг оронтойгоор тоймлоод (жишээ нь 100 мг/дл ÷ 18 ≈ 5,6 ммоль/л), дээрээс «ммоль/л»-ийг сонгож оруулна уу. | This app keeps glucose in mmol/L only. If your meter shows mg/dL, divide the number by 18 and round to one decimal place (e.g. 100 mg/dL ÷ 18 ≈ 5.6 mmol/L), then choose “mmol/L” above and enter it. | |
 | `vital.noValue` | Утга оруулаагүй | No value entered | |
 | `vital.deleteReading` | Устгах — {what} | Delete — {what} | |
 | `vital.plausibleOnly` | Апп утгыг үнэлэхгүй, зөвхөн бичилтийн алдааг шалгана. | The app does not judge values; it only checks for typos. | |
 | `vital.refused` | Сүлжээгүй үед оруулсан хэмжилтийг сервер хүлээж аваагүй ({what}) — буруу бичигдсэн байж магадгүй. Дахин оруулна уу. | A reading entered offline was not accepted by the server ({what}) — it may have been mistyped. Enter it again. | |
 | `vital.refusedDismiss` | Ойлголоо | Got it | |
-| `vital.glucoseUnitIs` | Таны хэмжигч ммоль/л-ээр харуулдаг гэж тэмдэглэсэн. | You noted that your meter shows mmol/L. | |
+| `vital.glucoseUnitIs` | Сахарыг ммоль/л-ээр оруулна (мг/дл бол 18-д хуваана). | Glucose is entered in mmol/L (if your meter shows mg/dL, divide by 18). | |
 | `vital.glucoseChange` | Нэгжийг өөрчлөх | Change the unit | |
 | `vital.pendingSome` | {n} хэмжилт сүлжээнд холбогдмогц илгээгдэнэ. | {n, plural, one {# reading} other {# readings}} will be sent once connected. | |
 | `vital.waiting` | Илгээхийг хүлээж байна | Waiting to be sent | |
@@ -972,7 +972,7 @@ _Нийт 1211 текст._
 | `implausible` | Энэ тоо буруу бичигдсэн байж магадгүй. Дахин шалгаад оруулна уу. | This number may have been mistyped. Check it and enter it again. | |
 | `format` | Тоо буруу байна. Жишээ нь 128 эсвэл 36,6 гэж бичнэ үү. | Not a valid number. Write it like 128 or 36.6. | |
 | `too_many` | Сонгосон хугацаанд хэт олон хэмжилт байна. Богино хугацаа сонгоно уу. | There are too many readings in this period. Choose a shorter one. | |
-| `glucose_unit` | Сахарыг ммоль/л-ээр оруулна уу (жишээ нь 5,6). Таны багаж мг/дл харуулдаг бол тэр тоог энд бүү оруулаарай. | Enter glucose in mmol/L (e.g. 5.6). If your meter shows mg/dL, do not enter that number here. | |
+| `glucose_unit` | Сахарыг ммоль/л-ээр оруулна уу (жишээ нь 5,6). Таны хэмжигч мг/дл харуулдаг бол тоог 18-д хувааж, таслалаас хойш нэг оронтойгоор оруулна уу (жишээ нь 100 мг/дл ≈ 5,6 ммоль/л). | Enter glucose in mmol/L (e.g. 5.6). If your meter shows mg/dL, divide the number by 18 and enter it with one decimal place (e.g. 100 mg/dL ≈ 5.6 mmol/L). | |
 | `bp_order` | Дээд даралт доод даралтаас их байх ёстой. Талбарууд солигдсон эсэхийг шалгана уу. | The upper pressure must be higher than the lower one. Check whether the fields are swapped. | |
 
 ## Яаралтай карт
@@ -1199,7 +1199,7 @@ _Нийт 1211 текст._
 | `accessTitle` | Аккаунт хэрхэн авах вэ | How to get an account | |
 | `access` | Энэ бол хаалттай бүлгийн апп: аккаунтыг зөвхөн үйлчилгээний ажилтан үүсгэж, идэвхжүүлэх кодыг (QR эсвэл SMS) танд өгнө. Өөрөө бүртгүүлэх боломжгүй. | This is a closed-group app: accounts are created only by the service's staff, who give you an activation code (QR or SMS). There is no self sign-up. | |
 | `doctorTitle` | Өвчтөнөөс линк авсан эмчид | For doctors who received a link | |
-| `doctor` | Линкийг бүтнээр нь (таслахгүйгээр) нээгээд, өвчтөний тусад нь (жишээ нь амаар) өгсөн 6 оронтой PIN кодыг оруулна уу. Мэдээллийг өвчтөн өөрөө оруулсан эсвэл AI-аар уншуулаад өөрөө баталсан тул шийдвэр гаргахдаа эх хариутай тулгана уу. | Open the link in full (not cut off), then enter the 6-digit PIN the patient gave you separately (for example, by voice). The records were entered by the patient, or read by AI and confirmed by the patient — check them against the original report before any clinical decision. | |
+| `doctor` | Линкийг бүтнээр нь (таслахгүйгээр) нээгээд, өвчтөний тусад нь (жишээ нь амаар) өгсөн 6 оронтой PIN кодыг оруулна уу. Мэдээллийг өвчтөн өөрөө оруулсан эсвэл AI-аар уншуулаад өөрөө баталсан тул шийдвэр гаргахдаа эх хариутай тулгана уу. Апп-д бүртгэлтэй эмч «Эмчийн самбар»-т нууц үгээрээ, утсандаа QR баталж нэвтэрнэ; өвчтөний зөвшөөрсөн мэдээллийг л, зөвшөөрсөн хугацаанд нь харна. | Open the link in full (not cut off), then enter the 6-digit PIN the patient gave you separately (for example, by voice). The records were entered by the patient, or read by AI and confirmed by the patient — check them against the original report before any clinical decision. A doctor registered in the app signs in to the “Doctor's panel” with their password, approving with a QR code on their phone, and sees only what the patient allowed, for as long as they allow it. | |
 | `switchTo` | English | Монгол | |
 | `nav` | Хуулийн баримтууд | Legal documents | |
 
