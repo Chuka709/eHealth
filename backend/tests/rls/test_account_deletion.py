@@ -329,6 +329,15 @@ async def test_one_failing_account_does_not_stop_the_purge(
 ) -> None:
     stuck, fine = await make_user(owner_engine), await make_user(owner_engine)
     other = await make_user(owner_engine)
+    marker = uuid4().hex[:12]  # a version only the stuck account's consent has
+    async with as_user(app_engine, stuck) as conn:
+        await conn.execute(
+            bound_text(
+                "insert into consents (user_id, kind, version, granted)"
+                " values (app_user_id(), 'terms', :v, true)"
+            ),
+            {"v": marker},
+        )
     for u in (stuck, fine):
         await _request(app_engine, u)
         await _age(owner_engine, u, 40 if u == stuck else 31)
@@ -347,6 +356,12 @@ async def test_one_failing_account_does_not_stop_the_purge(
         "select 1 from audit_logs where action = 'security.purge_failed' and target_user_id = :u",
         u=stuck,
     )
+    # the failed account's consents were not archived: rolled back with the rest, so the next
+    # attempt archives them once (Q15)
+    assert not await _exists(
+        owner_engine, "select 1 from consent_archive where version = :v", v=marker
+    )
+    assert await _exists(owner_engine, "select 1 from consents where version = :v", v=marker)
 
 
 async def test_every_reference_to_users_is_purge_safe(owner_engine: AsyncEngine) -> None:
@@ -405,12 +420,16 @@ async def test_purge_keeps_the_consents_anonymised_for_three_years(
     """Q15 (0053): a purged account's consents stay as proof of lawful processing - without the
     user, under one random number per account - and go three years after the purge."""
     leaving = await make_user(owner_engine)
+    child = await make_patient(app_engine, leaving, minor=True)
     async with as_user(app_engine, leaving) as conn:
         await conn.execute(
             bound_text(
-                "insert into consents (user_id, kind, version, granted) values"
-                " (app_user_id(), 'terms', '3', true), (app_user_id(), 'research', '1', false)"
-            )
+                "insert into consents (user_id, patient_id, kind, version, granted) values"
+                " (app_user_id(), null, 'terms', '3', true),"
+                " (app_user_id(), null, 'research', '1', false),"
+                " (app_user_id(), :c, 'sensitive_data', '2', true)"
+            ),
+            {"c": child},
         )
     await _request(app_engine, leaving)
     await _age(owner_engine, leaving, 31)
@@ -423,7 +442,7 @@ async def test_purge_keeps_the_consents_anonymised_for_three_years(
                     "select subject_ref, kind, version, granted, for_profile, given_on,"
                     " archived_on, pg_typeof(given_on)::text as day_type from consent_archive"
                     " where archived_on >= current_date - 1"
-                    " and kind in ('terms','research') order by kind"
+                    " and kind in ('terms','research','sensitive_data') order by kind"
                 )
             )
         ).all()
@@ -438,6 +457,7 @@ async def test_purge_keeps_the_consents_anonymised_for_three_years(
     } == {
         ("terms", "3", True, False),
         ("research", "1", False, False),
+        ("sensitive_data", "2", True, True),  # the child's, without the profile
     }
 
     # no one but the owner (the purge) and, for old rows only, the worker may touch it
@@ -469,11 +489,13 @@ async def test_purge_keeps_the_consents_anonymised_for_three_years(
         left = (
             (
                 await conn.execute(
-                    bound_text("select kind from consent_archive where subject_ref = :r"),
+                    bound_text(
+                        "select kind from consent_archive where subject_ref = :r order by kind"
+                    ),
                     {"r": ref},
                 )
             )
             .scalars()
             .all()
         )
-    assert left == ["research"]
+    assert left == ["research", "sensitive_data"]
