@@ -5,6 +5,8 @@ import path from "node:path";
 import { type APIRequestContext, expect, type Page, request, test } from "@playwright/test";
 import jsQR from "jsqr";
 
+import { shot } from "./shots";
+
 /**
  * A doctor's web sign-in (W1, docs/DOCTOR_WEB_PLAN.md) on the seeded demo accounts
  * (`just seed-demo`): password on the computer, approval from the phone app - played here by
@@ -135,6 +137,7 @@ test("password, then the phone's approval, opens the dashboard; sign-out ends it
   await privacyConsent(true);
   await page.getByRole("link", { name: "Зөвшөөрсөн, дахин ачаалах" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Өвчтөнүүд" })).toBeVisible();
+  await shot(page, "doctor-roster");
   // a minute later the access cookie is gone: the proxy refreshes and the page still opens
   await page.context().clearCookies({ name: "__Host-labtrack_doc_at" });
   await page.goto("/doctor");
@@ -147,6 +150,7 @@ test("password, then the phone's approval, opens the dashboard; sign-out ends it
     .click();
   await expect(page).toHaveURL(/\/doctor\/patients\//);
   await expect(page.getByRole("heading", { level: 1, name: /Батболд/ })).toBeVisible();
+  await shot(page, "doctor-overview");
   for (const section of ["Харшил", "Шилжүүлэн суулгалт", "Гол үзүүлэлтүүд", "Одоо уудаг эм"]) {
     await expect(page.getByRole("heading", { level: 2, name: section })).toBeVisible();
   }
@@ -157,18 +161,23 @@ test("password, then the phone's approval, opens the dashboard; sign-out ends it
   await page.getByRole("link", { name: "Хандлага" }).click();
   await expect(page.getByRole("img", { name: /хандлагын график/ })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Утгууд хүснэгтээр" })).toBeVisible();
+  await shot(page, "doctor-trends");
   await page.getByRole("link", { name: "Цагийн хэлхээс" }).click();
   await expect(page.getByText(/Шилжүүлэн суулгалт: Бөөр/)).toBeVisible();
+  await shot(page, "doctor-timeline");
   await page.getByRole("link", { name: "Шинжилгээний хариу", exact: true }).click();
+  await shot(page, "doctor-results");
   await page.locator('a[href*="/results/"]').first().click();
   await expect(page.getByRole("link", { name: "Бүх хариу" })).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "Утга (хэвлэснээр)" })).toBeVisible();
+  await shot(page, "doctor-report");
   // W4: the summary PDF downloads; a note, a target and the steroid card - each undone after
   const download = page.waitForEvent("download");
   await page.getByRole("link", { name: "Хураангуй PDF" }).click();
   expect((await download).suggestedFilename()).toBe("labtrack-summary.pdf");
   await page.getByRole("link", { name: "Эмчийн хэсэг" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Эмчийн тэмдэглэл" })).toBeVisible();
+  await shot(page, "doctor-clinical");
   const note = `E2E тэмдэглэл ${Date.now()}`;
   await page.getByLabel("Шинэ тэмдэглэл").fill(note);
   await page.getByRole("button", { name: "Тэмдэглэл нэмэх" }).click();

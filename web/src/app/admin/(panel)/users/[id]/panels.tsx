@@ -268,7 +268,7 @@ export function IssueTokenPanel({
       )}
 
       {needsCheck && matched === null ? (
-        <p className="text-slate-700">{t("reset.needs_check")}</p>
+        <p className="text-ink-soft">{t("reset.needs_check")}</p>
       ) : (
         <form
           action={(form) => {
@@ -480,7 +480,7 @@ export function StatusPanel({
   const targets = (
     isSuper ? ["active", "locked", "disabled"] : current === "locked" ? ["active"] : []
   ).filter((s) => s !== current);
-  if (targets.length === 0) return <p className="text-slate-700">{t("status_change.none")}</p>;
+  if (targets.length === 0) return <p className="text-ink-soft">{t("status_change.none")}</p>;
   const signsOut = target === "locked" || target === "disabled";
   return (
     <form action={action} className="flex flex-col gap-3">
@@ -568,9 +568,9 @@ export function CancelDeletionPanel({
   return (
     <form
       action={action}
-      className="flex max-w-lg flex-col gap-3 rounded-lg border border-slate-300 bg-white p-4"
+      className="flex max-w-lg flex-col gap-3 rounded-lg border border-ink-line bg-white p-4"
     >
-      <h2 className="text-lg font-semibold">{t("deletion.cancel_title")}</h2>
+      <h2 className="text-[22px] font-semibold tracking-tight">{t("deletion.cancel_title")}</h2>
       <p>{t("deletion.cancel_hint")}</p>
       <ReasonSelect
         id="cancel-reason"

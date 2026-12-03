@@ -67,7 +67,7 @@ export function PinForm() {
           aria-describedby="pin-hint"
         />
       </Field>
-      <p id="pin-hint" className="text-sm text-slate-700">
+      <p id="pin-hint" className="text-sm text-ink-soft">
         {t("pinHint")}
       </p>
       {state && !state.ok ? (

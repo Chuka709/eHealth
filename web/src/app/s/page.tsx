@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
-import { Card } from "@/components/ui";
+import { Sheet } from "@/components/site";
 
 import { PinForm } from "./pin-form";
 
@@ -8,12 +8,12 @@ import { PinForm } from "./pin-form";
 export default async function SharePage() {
   const t = await getTranslations("web.share");
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
-      <h1 className="text-2xl font-semibold text-slate-900">{t("title")}</h1>
-      <Card>
-        <p className="text-slate-800">{t("intro")}</p>
+    <main className="mx-auto flex w-full max-w-md flex-col px-4 py-10 sm:py-16">
+      <Sheet className="flex flex-col gap-5">
+        <h1 className="text-[28px] font-semibold leading-tight tracking-tight">{t("pinTitle")}</h1>
+        <p className="text-[17px] leading-relaxed text-ink-soft">{t("intro")}</p>
         <PinForm />
-      </Card>
+      </Sheet>
     </main>
   );
 }

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { quietLink, Sheet, SiteBar } from "@/components/site";
+
 import { type Block, LEGAL, type LegalLocale, type LegalPage } from "./content";
 
 export const PATHS: Record<LegalPage, string> = {
@@ -21,7 +23,7 @@ const UI = {
 
 // a 44 px touch target (as components/ui.tsx); the current page reads bold, not underlined
 export const link =
-  "inline-flex min-h-11 items-center text-blue-800 underline hover:text-blue-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 aria-[current=page]:font-bold aria-[current=page]:text-slate-900 aria-[current=page]:no-underline";
+  "inline-flex min-h-11 items-center text-graft underline hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-graft aria-[current=page]:font-bold aria-[current=page]:text-ink aria-[current=page]:no-underline";
 
 export const href = (page: LegalPage, locale: LegalLocale) =>
   locale === "en" ? `${PATHS[page]}?lang=en` : PATHS[page];
@@ -43,9 +45,16 @@ export function legalMetadata(page: LegalPage, locale: LegalLocale): Metadata {
 function BlockView({ block }: { block: Block }) {
   if (typeof block === "string") return <p>{block}</p>;
   return (
-    <ul className="list-disc space-y-1 pl-6">
+    // biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role of an unstyled list
+    <ul role="list" className="flex flex-col gap-2">
       {block.map((item) => (
-        <li key={item}>{item}</li>
+        <li key={item} className="flex gap-3">
+          <span
+            aria-hidden="true"
+            className="mt-[11px] h-1.5 w-1.5 shrink-0 rounded-full bg-graft"
+          />
+          <span>{item}</span>
+        </li>
       ))}
     </ul>
   );
@@ -57,47 +66,46 @@ export function LegalView({ page, locale }: { page: LegalPage; locale: LegalLoca
   const ui = UI[locale];
   const other: LegalLocale = locale === "mn" ? "en" : "mn";
   return (
-    <div
-      lang={locale}
-      className="flex min-h-full flex-col bg-white text-slate-900 [color-scheme:light]"
-    >
-      <header className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-8">
-        <p className="font-semibold">LabTrack MN</p>
-        <Link href={href(page, other)} hrefLang={other} lang={other} className={link}>
+    <div lang={locale} className="flex min-h-full flex-col bg-sky text-ink [color-scheme:light]">
+      <SiteBar href={locale === "en" ? "/?lang=en" : "/"}>
+        <Link href={href(page, other)} hrefLang={other} lang={other} className={quietLink}>
           {ui.switchTo}
         </Link>
-      </header>
-      <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 break-words px-4 py-4 sm:px-8">
-        <h1 className="text-2xl font-bold">{doc.title}</h1>
-        {doc.draft && (
-          <p
-            role="note"
-            className="rounded-md border border-amber-700 bg-amber-50 p-3 text-amber-950"
-          >
-            <span aria-hidden="true">⚠ </span>
-            {doc.draft}
-          </p>
-        )}
-        <p className="text-sm text-slate-700">
-          {ui.updated}: {doc.updated}
-        </p>
-        {doc.sections.map((s) => (
-          <section key={s.heading} className="flex flex-col gap-2 leading-relaxed">
-            <h2 className="text-lg font-semibold">{s.heading}</h2>
-            {s.blocks.map((b) => (
-              <BlockView key={typeof b === "string" ? b : b.join("|")} block={b} />
-            ))}
-          </section>
-        ))}
+      </SiteBar>
+      <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 break-words px-4 py-8 sm:px-8 sm:py-12">
+        <Sheet className="flex flex-col gap-6 text-[17px] leading-relaxed">
+          <div className="flex flex-col gap-2">
+            <h1 className="text-[32px] font-semibold leading-tight tracking-tight">{doc.title}</h1>
+            <p className="text-[15px] text-ink-soft">
+              {ui.updated}: {doc.updated}
+            </p>
+          </div>
+          {doc.draft && (
+            <p role="note" className="border-l-4 border-specimen bg-specimen-wash px-4 py-3">
+              <span aria-hidden="true" className="text-specimen">
+                ⚠{" "}
+              </span>
+              {doc.draft}
+            </p>
+          )}
+          {doc.sections.map((s) => (
+            <section key={s.heading} className="flex flex-col gap-3 border-t border-ink-line pt-6">
+              <h2 className="text-[22px] font-semibold tracking-tight">{s.heading}</h2>
+              {s.blocks.map((b) => (
+                <BlockView key={typeof b === "string" ? b : b.join("|")} block={b} />
+              ))}
+            </section>
+          ))}
+        </Sheet>
       </main>
-      <footer className="mx-auto w-full max-w-3xl px-4 pb-6 sm:px-8">
-        <nav aria-label={ui.nav} className="flex flex-wrap gap-x-6 border-t border-slate-300 pt-2">
+      <footer className="mx-auto w-full max-w-3xl px-4 pb-10 sm:px-8">
+        <nav aria-label={ui.nav} className="flex flex-wrap gap-x-6 gap-y-1">
           {(Object.keys(PATHS) as LegalPage[]).map((p) => (
             <Link
               key={p}
               href={href(p, locale)}
               aria-current={p === page ? "page" : undefined}
-              className={link}
+              className={quietLink}
             >
               {NAV[locale][p]}
             </Link>

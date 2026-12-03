@@ -1,25 +1,28 @@
 @import "tailwindcss";
 
-/* Light only: every page (admin, share viewer, legal) is designed on slate-50 with dark text.
-   The template's dark override painted the space below a short page black under a light card. */
+/* Light only: every page is designed on the sky ground with ink text (docs/DESIGN_DOCTOR_WEB.md,
+   now the whole web's system). The template's dark override painted the space below a short page
+   black under a light card. */
 :root {
-  --background: #f8fafc; /* slate-50, the pages' own ground */
-  --foreground: #0f172a; /* slate-900 */
+  --background: #f2f5f8; /* sky */
+  --foreground: #14213d; /* ink */
   color-scheme: light;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-noto);
+  --font-sans: var(--font-golos), var(--font-noto);
   --font-chart: var(--font-golos);
 }
 
-/* The doctor's dashboard (docs/DESIGN_DOCTOR_WEB.md): ink, sky, graft, specimen, allergy. */
+/* The web's colours (docs/DESIGN_DOCTOR_WEB.md): ink, sky, graft, specimen, allergy. */
 @theme {
   --color-ink: #14213d;
   --color-ink-soft: #3d4a63;
   --color-ink-line: #d5dbe5;
+  --color-ink-wash: #e4e9f2; /* "low": its own wash, never the graft green of "normal" */
+  --color-ink-field: #7b869c; /* a form field's edge: 3.5:1 on white */
   --color-sky: #f2f5f8;
   --color-graft: #0e6e62;
   --color-graft-wash: #dcefeb;
@@ -35,6 +38,6 @@ body {
 }
 
 a:focus-visible {
-  outline: 2px solid #1d4ed8;
+  outline: 2px solid #0e6e62;
   outline-offset: 2px;
 }

@@ -3,6 +3,8 @@ import path from "node:path";
 
 import { type APIRequestContext, expect, type Page, request, test } from "@playwright/test";
 
+import { shot } from "./shots";
+
 /**
  * The share-link viewer (Phase 7.3) end to end, on the seeded demo account (`just seed-demo`):
  * the owner makes a link through the API, a doctor opens it with the PIN in the browser.
@@ -106,6 +108,7 @@ async function open(page: Page, link: Link, pin = link.pin) {
   await expect
     .poll(() => new URL(page.url()).hash === "", { message: "the token left the address bar" })
     .toBe(true);
+  await shot(page, "share-pin");
   await page.getByLabel("PIN код").fill(pin);
   await page.getByRole("button", { name: "Нээх" }).click();
 }
@@ -124,9 +127,11 @@ test("a doctor opens every shared part with the PIN, then ends the view", async 
     await expect(page.getByRole("heading", { level: 2, name: TITLES[scope] })).toBeVisible();
   }
   await expect(page.getByText(/хуваалцаагүй хэсэг/)).toHaveCount(0);
+  await shot(page, "share-view");
 
   await page.getByRole("button", { name: "Харахаа дуусгах" }).click();
   await expect(page).toHaveURL(/\/s\/ended$/);
+  await shot(page, "share-ended");
   await page.goto("/s/view");
   await expect(page.getByText(/Үзэх хугацаа дууссан эсвэл линк хаагдсан/)).toBeVisible();
 });
@@ -154,5 +159,5 @@ test("dark mode keeps the light page (no black band under a short page)", async 
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/s");
   const ground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(ground).toBe("rgb(248, 250, 252)");
+  expect(ground).toBe("rgb(242, 245, 248)"); // sky
 });

@@ -2,9 +2,9 @@ import en from "@labtrack/shared/messages/en.json";
 import mn from "@labtrack/shared/messages/mn.json";
 import type { Metadata } from "next";
 import Link from "next/link";
-
+import { quietLink, Sheet, SiteBar } from "@/components/site";
 import { type LegalLocale, type LegalPage, legalLocale } from "@/legal/content";
-import { href, link, NAV, PATHS } from "@/legal/legal-view";
+import { href, NAV, PATHS } from "@/legal/legal-view";
 
 /**
  * What someone opening the domain sees: what the app is, its limits (rule 10b), that accounts
@@ -28,8 +28,8 @@ export async function generateMetadata({ searchParams }: PageProps<"/">): Promis
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-2 leading-relaxed">
-      <h2 className="text-lg font-semibold">{title}</h2>
+    <section className="flex flex-col gap-3 border-t border-ink-line pt-6 text-[17px] leading-relaxed">
+      <h2 className="text-[22px] font-semibold tracking-tight text-ink">{title}</h2>
       {children}
     </section>
   );
@@ -40,50 +40,63 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const t = TEXT[locale];
   const other: LegalLocale = locale === "mn" ? "en" : "mn";
   return (
-    <div lang={locale} className="flex min-h-full flex-col bg-white text-slate-900">
-      <header className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-end gap-3 px-4 pt-4 sm:px-8">
+    <div lang={locale} className="flex min-h-full flex-col bg-sky text-ink">
+      <SiteBar href={null}>
         <Link
           href={other === "en" ? "/?lang=en" : "/"}
           hrefLang={other}
           lang={other}
-          className={link}
+          className={quietLink}
         >
           {t.switchTo}
         </Link>
-      </header>
-      <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 break-words px-4 py-4 sm:px-8">
-        <h1 className="text-3xl font-bold">{t.title}</h1>
-        <p className="text-lg leading-relaxed">{t.lead}</p>
-        <Section title={t.whatTitle}>
-          <ul className="list-disc space-y-1 pl-6">
-            {t.what.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </Section>
-        <Section title={t.limitsTitle}>
-          <p
-            role="note"
-            className="rounded-md border border-amber-700 bg-amber-50 p-3 text-amber-950"
-          >
-            <span aria-hidden="true">ⓘ </span>
-            {t.limits}
-          </p>
-        </Section>
-        <Section title={t.accessTitle}>
-          <p>{t.access}</p>
-        </Section>
-        <Section title={t.doctorTitle}>
-          <p>{t.doctor}</p>
-        </Section>
+      </SiteBar>
+      <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 break-words px-4 py-10 sm:px-8 sm:py-14">
+        <div className="flex flex-col gap-4">
+          <h1 className="text-[32px] font-semibold leading-tight tracking-tight sm:text-[44px]">
+            {t.title}
+          </h1>
+          <p className="max-w-2xl text-[19px] leading-relaxed text-ink-soft">{t.lead}</p>
+        </div>
+        <Sheet className="flex flex-col gap-6">
+          <section className="flex flex-col gap-3 text-[17px] leading-relaxed">
+            <h2 className="text-[22px] font-semibold tracking-tight">{t.whatTitle}</h2>
+            {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role of an unstyled list */}
+            <ul role="list" className="flex flex-col gap-2">
+              {t.what.map((item) => (
+                <li key={item} className="flex gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="mt-[11px] h-1.5 w-1.5 shrink-0 rounded-full bg-graft"
+                  />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <Section title={t.limitsTitle}>
+            <p
+              role="note"
+              className="border-l-4 border-specimen bg-specimen-wash px-4 py-3 text-ink"
+            >
+              <span aria-hidden="true" className="text-specimen">
+                ⓘ{" "}
+              </span>
+              {t.limits}
+            </p>
+          </Section>
+          <Section title={t.accessTitle}>
+            <p>{t.access}</p>
+          </Section>
+          <Section title={t.doctorTitle}>
+            <p>{t.doctor}</p>
+          </Section>
+        </Sheet>
       </main>
-      <footer className="mx-auto w-full max-w-3xl px-4 pb-6 sm:px-8">
-        <nav
-          aria-label={t.nav}
-          className="flex flex-wrap gap-x-6 gap-y-1 border-t border-slate-300 pt-2"
-        >
+      <footer className="mx-auto w-full max-w-3xl px-4 pb-10 sm:px-8">
+        <nav aria-label={t.nav} className="flex flex-wrap gap-x-6 gap-y-1">
           {(Object.keys(PATHS) as LegalPage[]).map((p) => (
-            <Link key={p} href={href(p, locale)} className={link}>
+            <Link key={p} href={href(p, locale)} className={quietLink}>
               {NAV[locale][p]}
             </Link>
           ))}

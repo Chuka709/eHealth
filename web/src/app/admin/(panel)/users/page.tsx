@@ -46,19 +46,19 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
 
   return (
     <>
-      <h1 className="text-2xl font-bold">{t("nav.users")}</h1>
+      <h1 className="text-[32px] font-semibold leading-tight tracking-tight">{t("nav.users")}</h1>
       <nav className="flex gap-4" aria-label={t("users.status_filter")}>
         <Link
           href="/admin/users"
           aria-current={pending ? undefined : "page"}
-          className="inline-flex min-h-11 items-center underline"
+          className="inline-flex min-h-11 items-center text-[15px] text-ink underline decoration-ink-line underline-offset-4 hover:decoration-ink aria-[current=page]:font-semibold aria-[current=page]:no-underline"
         >
           {t("users.all")}
         </Link>
         <Link
           href="/admin/users?pending=1"
           aria-current={pending ? "page" : undefined}
-          className="inline-flex min-h-11 items-center underline"
+          className="inline-flex min-h-11 items-center text-[15px] text-ink underline decoration-ink-line underline-offset-4 hover:decoration-ink aria-[current=page]:font-semibold aria-[current=page]:no-underline"
         >
           {t("users.deletion_tab")}
         </Link>
@@ -84,50 +84,50 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
       {problem ? <Alert tone="danger">{tRoot(`error.${problem.code}`)}</Alert> : null}
       {result && result.items.length === 0 ? <p>{t("users.empty")}</p> : null}
       {result && result.items.length > 0 ? (
-        <div className="overflow-x-auto rounded-lg border border-slate-300 bg-white">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-slate-100">
+        <div className="overflow-x-auto rounded-lg border border-ink-line bg-white">
+          <table className="w-full text-left text-[15px] tabular-nums">
+            <thead className="text-[13px] text-ink-soft">
               <tr>
-                <th scope="col" className="p-2">
+                <th scope="col" className="px-3 py-2 font-medium">
                   {t("users.col.username")}
                 </th>
-                <th scope="col" className="p-2">
+                <th scope="col" className="px-3 py-2 font-medium">
                   {t("users.col.name")}
                 </th>
-                <th scope="col" className="p-2">
+                <th scope="col" className="px-3 py-2 font-medium">
                   {t("users.col.role")}
                 </th>
-                <th scope="col" className="p-2">
+                <th scope="col" className="px-3 py-2 font-medium">
                   {t("users.col.status")}
                 </th>
-                <th scope="col" className="p-2">
+                <th scope="col" className="px-3 py-2 font-medium">
                   {t("users.col.phone")}
                 </th>
-                <th scope="col" className="p-2">
+                <th scope="col" className="px-3 py-2 font-medium">
                   {pending ? t("users.col.deletion") : t("users.col.created")}
                 </th>
               </tr>
             </thead>
             <tbody>
               {result.items.map((u) => (
-                <tr key={u.id} className="border-t border-slate-200">
-                  <td className="p-2">
+                <tr key={u.id} className="border-t border-ink-line">
+                  <td className="px-3 py-0.5">
                     <Link
                       href={`/admin/users/${u.id}`}
-                      className="inline-flex min-h-11 items-center text-blue-800 underline"
+                      className="inline-flex min-h-11 items-center font-medium text-graft underline decoration-graft/30 underline-offset-4 hover:decoration-graft"
                     >
                       {u.username}
                     </Link>
                   </td>
-                  <td className="p-2">{u.display_name}</td>
-                  <td className="p-2">{t(`role.${u.role}`)}</td>
-                  <td className="p-2">
+                  <td className="px-3 py-0.5">{u.display_name}</td>
+                  <td className="px-3 py-0.5">{t(`role.${u.role}`)}</td>
+                  <td className="px-3 py-0.5">
                     <StatusBadge
                       status={u.account_status}
                       deletionPending={!!u.deletion_scheduled_for}
                     />
                   </td>
-                  <td className="p-2">
+                  <td className="px-3 py-0.5">
                     {u.phone_last4 ? (
                       <>
                         <span aria-hidden="true">••••{u.phone_last4}</span>
@@ -139,7 +139,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
                       "—"
                     )}
                   </td>
-                  <td className="p-2">
+                  <td className="px-3 py-0.5">
                     {formatDate(
                       pending && u.deletion_scheduled_for ? u.deletion_scheduled_for : u.created_at,
                     )}
@@ -153,7 +153,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
       {nextHref ? (
         <Link
           href={nextHref}
-          className="inline-flex min-h-11 items-center self-start text-blue-800 underline"
+          className="inline-flex min-h-11 items-center self-start text-graft underline"
         >
           {t("users.next_page")}
         </Link>
