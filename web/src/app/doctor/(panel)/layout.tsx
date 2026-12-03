@@ -15,8 +15,14 @@ import { signOut } from "../actions";
 export default async function DoctorPanelLayout({ children }: LayoutProps<"/doctor">) {
   const t = await getTranslations("web.doctor");
   const api = await doctorApi();
-  const { data: me } = await api.GET("/api/v1/me");
+  const [{ data: me }, { data: consents }] = await Promise.all([
+    api.GET("/api/v1/me"),
+    api.GET("/api/v1/me/consents"),
+  ]);
   if (!me) redirect("/doctor/login?ended=1");
+  // a changed text (e.g. the privacy policy) closes the API until it is accepted - on the phone,
+  // where the texts are read; never shown as "no patients" (Q15 re-consent)
+  const toAccept = (consents ?? []).some((c) => c.required && !c.granted);
   const name = me.display_name || me.username;
   return (
     <>
@@ -54,7 +60,24 @@ export default async function DoctorPanelLayout({ children }: LayoutProps<"/doct
         </div>
       </header>
       <main id="main" tabIndex={-1} className="flex w-full flex-1 flex-col focus:outline-none">
-        {children}
+        {toAccept ? (
+          <div className="mx-auto flex w-full max-w-6xl flex-col px-4 py-8 sm:px-8 sm:py-12">
+            <section className="flex max-w-2xl flex-col gap-4 border-l-4 border-specimen bg-white px-6 py-8">
+              <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-ink">
+                {t("consentTitle")}
+              </h1>
+              <p className="text-[17px] leading-relaxed text-ink-soft">{t("consentBody")}</p>
+              <a
+                href="/doctor"
+                className="inline-flex min-h-11 items-center self-start rounded-md bg-ink px-5 text-[15px] font-medium text-white hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-graft"
+              >
+                {t("consentReload")}
+              </a>
+            </section>
+          </div>
+        ) : (
+          children
+        )}
       </main>
       <footer className="mx-auto w-full max-w-6xl px-4 pt-2 pb-10 text-[13px] text-ink-soft sm:px-8 print:hidden">
         {t("idle")} {t("sharedComputer")}

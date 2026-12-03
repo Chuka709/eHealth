@@ -70,6 +70,20 @@ test.afterAll(async () => {
   await api.dispose();
 });
 
+/** The doctor's privacy consent, given or withdrawn on their phone, for the current text. */
+async function privacyConsent(granted: boolean) {
+  const states = (await (await api.get("/api/v1/me/consents", { headers: phone })).json()) as {
+    kind: string;
+    current_version: string;
+  }[];
+  const version = states.find((c) => c.kind === "privacy")?.current_version ?? "";
+  const res = await api.post("/api/v1/me/consents", {
+    headers: phone,
+    data: { items: [{ kind: "privacy", granted, version }] },
+  });
+  expect(res.ok()).toBe(true);
+}
+
 async function signInWithPassword(page: Page, username: string, secret: string) {
   await page.goto("/doctor/login");
   await page.getByLabel("Хэрэглэгчийн нэр").fill(username);
@@ -112,6 +126,14 @@ test("password, then the phone's approval, opens the dashboard; sign-out ends it
   expect(ok.status()).toBe(204);
 
   await expect(page).toHaveURL(/\/doctor$/, { timeout: 15_000 });
+  // a changed text not yet accepted: told to accept it on the phone, never "no patients" (Q15)
+  await privacyConsent(false);
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Шинэчлэгдсэн нөхцөлийг зөвшөөрнө үү" }),
+  ).toBeVisible();
+  await privacyConsent(true);
+  await page.getByRole("link", { name: "Зөвшөөрсөн, дахин ачаалах" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Өвчтөнүүд" })).toBeVisible();
   // a minute later the access cookie is gone: the proxy refreshes and the page still opens
   await page.context().clearCookies({ name: "__Host-labtrack_doc_at" });

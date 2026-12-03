@@ -50,6 +50,21 @@ test.beforeAll(async ({ baseURL }) => {
   const session = (await login.json()) as { access_token: string; refresh_token: string };
   auth = { Authorization: `Bearer ${session.access_token}` };
   refreshToken = session.refresh_token;
+  // a text changed since the demo accounts accepted it (e.g. privacy, Q15): accepted as in the app
+  const states = (await (await api.get("/api/v1/me/consents", { headers: auth })).json()) as {
+    kind: string;
+    current_version: string;
+    required: boolean;
+    granted: boolean;
+  }[];
+  const items = states
+    .filter((c) => c.required && !c.granted)
+    .map((c) => ({ kind: c.kind, granted: true, version: c.current_version }));
+  if (items.length > 0) {
+    expect((await api.post("/api/v1/me/consents", { headers: auth, data: { items } })).ok()).toBe(
+      true,
+    );
+  }
   const patients = (await (await api.get("/api/v1/patients", { headers: auth })).json()) as {
     id: string;
     relation: string;

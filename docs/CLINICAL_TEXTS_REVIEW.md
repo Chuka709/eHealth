@@ -1,6 +1,6 @@
 # Эмнэлзүйн текстийн хяналт (Q12)
 
-_Нийт 1211 текст._
+_Нийт 1223 текст._
 
 **Зорилго:** шилжүүлэн суулгалтын эмч + лабораторийн эмч апп-ын эмнэлзүйн текстийг нэг дор хянана (эмчийн шийдвэр 2026.11.18, ★). Одоогоор зөвхөн такролимусын CV%-ийн карт хянуулах хүртэл өвчтөнд нуугдсан; бусад текст апп-д харагдаж байгаа тул бетаг нээхээс өмнө хянагдсан байх ёстой (BETA B5).
 
@@ -1205,7 +1205,7 @@ _Нийт 1211 текст._
 
 ## Эмчийн web самбар (нэвтрэх, хавтас, тэмдэглэл, зорилт, стероидын карт, CV%, PDF)
 
-Хянагч: эмч, лабын эмч. Түлхүүр: `web.doctor` (116).
+Хянагч: эмч, лабын эмч. Түлхүүр: `web.doctor` (128).
 
 | Түлхүүр | Монгол | English | Санал |
 |---|---|---|---|
@@ -1215,12 +1215,24 @@ _Нийт 1211 текст._
 | `password` | Нууц үг | Password | |
 | `continue` | Үргэлжлүүлэх | Continue | |
 | `scanTitle` | Утсаараа батална уу | Approve on your phone | |
-| `scanSteps` | Утасныхаа LabTrack апп-ыг нээж, Тохиргоо → «Компьютерт нэвтрэх» хэсгээс энэ кодыг уншуулна уу. Апп нь энэ компьютерийг харуулж, батлахыг асууна. | Open LabTrack on your phone and scan this code in Settings → “Sign in on a computer”. The app shows this computer and asks you to approve. | |
+| `stepPassword` | Нууц үг | Password | |
+| `stepPhone` | Утсаар батлах | Phone approval | |
+| `steps` | Нэвтрэх алхам | Sign-in steps | |
+| `stepDone` | Алхам {n}: {label}, дууссан | Step {n}: {label}, done | |
+| `stepLabel` | Алхам {n}: {label} | Step {n}: {label} | |
+| `scan1` | Утсан дээрх LabTrack апп-ыг нээнэ. | Open LabTrack on your phone. | |
+| `scan2` | Тохиргоо → «Компьютерт нэвтрэх»-ийг сонгоно. | Go to Settings → “Sign in on a computer”. | |
+| `scan3` | Энэ кодыг уншуулаад, апп-д харагдах компьютерийг шалгаж батална. | Scan this code, check the computer the app shows, then approve. | |
+| `remaining` | {time} үлдсэн | {time} left | |
+| `back` | Нууц үг рүү буцах | Back to password | |
 | `qrAlt` | Утасны LabTrack апп-аар уншуулах нэвтрэх код | Sign-in code to scan with the LabTrack phone app | |
 | `waiting` | Утаснаас батлахыг хүлээж байна… | Waiting for approval on your phone… | |
 | `until` | Код {time} хүртэл хүчинтэй. | The code is valid until {time}. | |
 | `codeEnded` | Кодын хугацаа дууссан эсвэл хүчингүй болсон. Дахин эхлүүлнэ үү. | The code has expired or is no longer valid. Start again. | |
 | `restart` | Дахин эхлүүлэх | Start again | |
+| `consentTitle` | Шинэчлэгдсэн нөхцөлийг зөвшөөрнө үү | Accept the updated terms | |
+| `consentBody` | Нууцлалын бодлого эсвэл үйлчилгээний нөхцөл шинэчлэгдсэн. Утсан дээрх LabTrack апп-ыг нээж, шинэ текстийг уншаад зөвшөөрнө үү. Дараа нь энд өвчтөнүүдээ харна. | The privacy policy or the terms have changed. Open LabTrack on your phone, read the new text and accept it. Then your patients show here again. | |
+| `consentReload` | Зөвшөөрсөн, дахин ачаалах | Accepted - reload | |
 | `ended` | Нэвтрэлт дууссан (15 минут идэвхгүй эсвэл 8 цаг өнгөрсөн). Дахин нэвтэрнэ үү. | You were signed out (15 minutes idle or 8 hours passed). Please sign in again. | |
 | `sharedComputer` | Дундын компьютер дээр ажлаа дуусгаад заавал «Гарах» дарна уу. | On a shared computer, always press “Sign out” when you finish. | |
 | `idle` | 15 минут идэвхгүй бол автоматаар гарна. | You are signed out after 15 minutes without activity. | |

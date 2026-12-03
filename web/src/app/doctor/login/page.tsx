@@ -14,7 +14,7 @@ export default async function DoctorSignInPage({ searchParams }: PageProps<"/doc
   const ended = (await searchParams).ended === "1";
   return (
     <main className="flex flex-1 flex-col items-center px-4 py-12 sm:py-20">
-      <div className="flex w-full max-w-md flex-col gap-8">
+      <div className="flex w-full max-w-md flex-col gap-8 has-[[data-wide]]:max-w-2xl">
         <div className="flex items-center gap-3">
           <Mark className="h-10 w-10" />
           <span className="flex flex-col leading-tight">
