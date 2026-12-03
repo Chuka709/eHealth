@@ -306,7 +306,10 @@ const appConfig = ({ config }: ConfigContext): ExpoConfig => ({
     ],
     [
       "expo-image-picker",
-      { photosPermission: false, cameraPermission: false, microphonePermission: false },
+      // cameraPermission must never be false: the plugin then strips CAMERA from the merged
+      // manifest (tools:node="remove") and the QR scanners (activation, doctor web sign-in)
+      // could never ask for the camera (real phone 2026.12.03). The picker itself opens no camera.
+      { photosPermission: false, cameraPermission: cameraText, microphonePermission: false },
     ],
     // Local medication reminders (Phase 2.5); push (caregiver alerts) in 2.8. The icon and
     // channel are set with the reminder screens.

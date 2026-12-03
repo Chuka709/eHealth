@@ -103,6 +103,8 @@ test("password, then the phone's approval, opens the dashboard; sign-out ends it
 }) => {
   await signInWithPassword(page, "demo_doctor", password);
   const qr = await scanQr(page);
+  // 24-hour like the rest of the app, never "08:41 AM" (real check 2026.12.03)
+  await expect(page.getByText(/Код \d{2}:\d{2} хүртэл хүчинтэй\./)).toBeVisible();
   const peek = await api.post("/api/v1/auth/web/peek", { headers: phone, data: { qr } });
   expect(peek.ok()).toBe(true);
   expect(((await peek.json()) as { browser: string | null }).browser).toContain("Chrome");

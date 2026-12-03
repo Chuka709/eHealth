@@ -42,6 +42,8 @@ export function SignInForm() {
     const until = new Date(state.data.expiresAt).toLocaleTimeString("mn-MN", {
       hour: "2-digit",
       minute: "2-digit",
+      // 24-hour, as everywhere in the app: Chromium's mn-MN data gives "08:41 AM" (real check)
+      hourCycle: "h23",
       timeZone: "Asia/Ulaanbaatar",
     });
     return (

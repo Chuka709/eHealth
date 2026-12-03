@@ -50,6 +50,19 @@ test("the store build uses the final package and no dev launcher", () => {
   expect(config.android?.allowBackup).toBe(false);
 });
 
+test("no plugin strips the camera the QR scanners need", () => {
+  // expo-image-picker with cameraPermission: false removes CAMERA from the merged manifest
+  for (const env of [STORE, {}]) {
+    const config = load(env);
+    expect(config.android?.blockedPermissions ?? []).not.toContain("android.permission.CAMERA");
+    for (const p of config.plugins ?? []) {
+      if (!Array.isArray(p)) continue;
+      const options = p[1] as { cameraPermission?: unknown } | undefined;
+      expect(options?.cameraPermission).not.toBe(false);
+    }
+  }
+});
+
 test("a store build refuses a cleartext API URL", () => {
   expect(() => load({ ...STORE, EXPO_PUBLIC_API_URL: "http://192.168.1.5:8080" })).toThrow(/https/);
 });
