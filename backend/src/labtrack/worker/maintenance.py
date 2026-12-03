@@ -5,6 +5,7 @@
 - Drop login/lockout records older than 90 days (auth_attempts retention).
 - Drop push receipts older than 7 days (Phase 2.8b).
 - Drop web sign-in attempts older than a day (W5; a browser label and an address).
+- Drop anonymised consent records of purged accounts three years after the purge (Q15, 0053).
 
 No task arguments; logs carry counts only.
 """
@@ -31,6 +32,7 @@ PURGE_BATCH: Final = 50  # short transactions: each batch cascades whole profile
 AUTH_ATTEMPT_RETENTION_DAYS: Final = 90
 PUSH_RECEIPT_RETENTION_DAYS: Final = 7
 WEB_LOGIN_RETENTION_DAYS: Final = 1  # the policy (0052) lets the worker see no newer row
+CONSENT_ARCHIVE_YEARS: Final = 3  # Q15 (lawyer); the policy (0053) hides newer rows
 
 
 @dataclass(frozen=True)
@@ -39,6 +41,7 @@ class MaintenanceResult:
     auth_attempts_removed: int
     push_receipts_removed: int = 0
     web_logins_removed: int = 0
+    consent_records_removed: int = 0
 
 
 async def _purge(engine: AsyncEngine, bao: OpenBaoClient | None) -> int:
@@ -109,12 +112,26 @@ async def _web_login_retention(engine: AsyncEngine) -> int:
     return int(removed or 0)
 
 
+async def _consent_archive_retention(engine: AsyncEngine) -> int:
+    async with engine.connect() as conn, conn.begin():
+        removed = (
+            await conn.execute(
+                bound_text(
+                    "delete from consent_archive"
+                    " where archived_on < current_date - make_interval(years => :y)"
+                ),
+                {"y": CONSENT_ARCHIVE_YEARS},
+            )
+        ).rowcount
+    return int(removed or 0)
+
+
 async def run_daily(maint_url: str, bao: OpenBaoClient | None = None) -> MaintenanceResult:
-    """Both jobs run even if the other fails; a failure is logged (IDs/counts only) and raised
+    """Every job runs even if the other fails; a failure is logged (IDs/counts only) and raised
     so the task shows as failed. `bao`: where user keys are destroyed (production)."""
     engine = create_async_engine(maint_url, hide_parameters=True)
     failures: list[BaseException] = []
-    purged = removed = receipts = web_logins = 0
+    purged = removed = receipts = web_logins = consents = 0
     try:
         try:
             purged = await _purge(engine, bao)
@@ -137,15 +154,21 @@ async def run_daily(maint_url: str, bao: OpenBaoClient | None = None) -> Mainten
         except Exception as exc:
             log.error("maintenance_web_logins_failed", error=type(exc).__name__)  # noqa: TRY400
             failures.append(exc)
+        try:
+            consents = await _consent_archive_retention(engine)
+        except Exception as exc:
+            log.error("maintenance_consent_archive_failed", error=type(exc).__name__)  # noqa: TRY400
+            failures.append(exc)
     finally:
         await engine.dispose()
-    result = MaintenanceResult(purged, removed, receipts, web_logins)
+    result = MaintenanceResult(purged, removed, receipts, web_logins, consents)
     log.info(
         "maintenance_done",
         purged_accounts=result.purged_accounts,
         auth_attempts_removed=result.auth_attempts_removed,
         push_receipts_removed=result.push_receipts_removed,
         web_logins_removed=result.web_logins_removed,
+        consent_records_removed=result.consent_records_removed,
     )
     if failures:
         raise failures[0]

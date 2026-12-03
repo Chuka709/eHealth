@@ -100,7 +100,7 @@
       "privacy": {
         "title": "Privacy policy",
         "summary": "Explains who is responsible for your data, where it is kept, who it is shared with and for how long.",
-        "body": "The data controller is the company that provides the app. Data is kept on servers in Mongolia and sent over encrypted connections. Admins cannot see your health information — only in a documented emergency approved by two admins, which then shows in the admin history in the app. Data is passed only to people you allow (doctor, caregiver) and to contracted providers needed to run the service (hosting, SMS, notifications; and the AI service if you allow AI). You have the right to see, correct and delete your data. After you ask to delete your account, data is erased for good after 30 days; backup copies expire within a limited time. Copies you have already shared yourself (PDFs, etc.) cannot be recalled by us."
+        "body": "The data controller is the company that provides the app. Data is kept on servers in Mongolia and sent over encrypted connections. Admins cannot see your health information — only in a documented emergency approved by two admins, which then shows in the admin history in the app. Data is passed only to people you allow (doctor, caregiver) and to contracted providers needed to run the service (hosting, SMS, notifications; and the AI service if you allow AI). You have the right to see, correct and delete your data. After you ask to delete your account, data is erased for good after 30 days; backup copies expire within a limited time. A record of your consents (which consent, its version, the date) is kept for 3 years without anything that identifies you, then deleted. Copies you have already shared yourself (PDFs, etc.) cannot be recalled by us."
       },
       "sensitive_data": {
         "title": "Processing health information",
@@ -268,7 +268,7 @@
     "deleteAccount": {
       "title": "Delete account",
       "open": "Delete account",
-      "what": "Your account, profile, results, medicines, transplant details and all other data will be erased for good after 30 days. Backup copies expire within the following 35 days.",
+      "what": "Your account, profile, results, medicines, transplant details and all other data will be erased for good after 30 days. Backup copies expire within the following 35 days. A record of your consents is kept for 3 years without your name.",
       "shared": "Copies you have already shared yourself (PDFs, etc.) cannot be recalled by us.",
       "undo": "If you change your mind within 30 days, contact an admin.",
       "password": "Confirm with your password",

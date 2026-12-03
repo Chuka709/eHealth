@@ -397,3 +397,83 @@ async def test_old_login_records_are_removed(
             conn, bound_text("select count(*) from auth_attempts where username = :n"), {"n": name}
         )
     assert left == 1
+
+
+async def test_purge_keeps_the_consents_anonymised_for_three_years(
+    owner_engine: AsyncEngine, app_engine: AsyncEngine, maint_engine: AsyncEngine
+) -> None:
+    """Q15 (0053): a purged account's consents stay as proof of lawful processing - without the
+    user, under one random number per account - and go three years after the purge."""
+    leaving = await make_user(owner_engine)
+    async with as_user(app_engine, leaving) as conn:
+        await conn.execute(
+            bound_text(
+                "insert into consents (user_id, kind, version, granted) values"
+                " (app_user_id(), 'terms', '3', true), (app_user_id(), 'research', '1', false)"
+            )
+        )
+    await _request(app_engine, leaving)
+    await _age(owner_engine, leaving, 31)
+    assert leaving in await _purge(maint_engine)
+
+    async with owner_engine.connect() as conn:
+        rows = (
+            await conn.execute(
+                bound_text(
+                    "select subject_ref, kind, version, granted, for_profile, given_on,"
+                    " archived_on, pg_typeof(given_on)::text as day_type from consent_archive"
+                    " where archived_on >= current_date - 1"
+                    " and kind in ('terms','research') order by kind"
+                )
+            )
+        ).all()
+    mine = [r for r in rows if r.kind == "research" and r.version == "1" and not r.granted]
+    assert mine, rows
+    ref = mine[0].subject_ref
+    assert ref != leaving
+    # days, never times: an exact time would line up with the account's audit rows
+    assert mine[0].day_type == "date"
+    assert {
+        (r.kind, r.version, r.granted, r.for_profile) for r in rows if r.subject_ref == ref
+    } == {
+        ("terms", "3", True, False),
+        ("research", "1", False, False),
+    }
+
+    # no one but the owner (the purge) and, for old rows only, the worker may touch it
+    with pytest.raises(DBAPIError, match="permission denied"):
+        async with as_user(app_engine, leaving) as conn:
+            await conn.execute(bound_text("select 1 from consent_archive"))
+    async with maint_engine.connect() as conn:
+        with pytest.raises(DBAPIError, match="permission denied"):
+            await conn.execute(bound_text("select kind from consent_archive"))
+    async with maint_engine.connect() as conn, conn.begin():
+        gone = (
+            await conn.execute(
+                bound_text("delete from consent_archive where archived_on >= current_date - 1")
+            )
+        ).rowcount
+    assert gone == 0  # newer than three years: invisible to the worker
+
+    async with owner_engine.connect() as conn, conn.begin():
+        await conn.execute(
+            bound_text(
+                "update consent_archive set archived_on = current_date - interval '3 years 1 day'"
+                " where subject_ref = :r and kind = 'terms'"
+            ),
+            {"r": ref},
+        )
+    result = await run_daily(os.environ["TEST_MAINT_DATABASE_URL"])
+    assert result.consent_records_removed >= 1
+    async with owner_engine.connect() as conn:
+        left = (
+            (
+                await conn.execute(
+                    bound_text("select kind from consent_archive where subject_ref = :r"),
+                    {"r": ref},
+                )
+            )
+            .scalars()
+            .all()
+        )
+    assert left == ["research"]

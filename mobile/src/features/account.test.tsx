@@ -1,3 +1,4 @@
+import bundledVersions from "@labtrack/shared/consent-versions.json";
 import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
 import { Alert, type AlertButton } from "react-native";
 
@@ -49,9 +50,9 @@ let given: Partial<Record<Kind, boolean>> = {};
 const consents = () =>
   KINDS.map((kind) => ({
     kind,
-    current_version: "draft-2026-10",
+    current_version: bundledVersions[kind],
     granted: given[kind] === true,
-    granted_version: given[kind] === undefined ? null : "draft-2026-10",
+    granted_version: given[kind] === undefined ? null : bundledVersions[kind],
     at: given[kind] ? "2026-10-01T02:00:00Z" : null,
     required: ["terms", "privacy", "sensitive_data"].includes(kind),
   }));
@@ -263,7 +264,7 @@ describe("consents in Settings", () => {
     confirm("Татах");
     expect(await screen.findByText(/доорх нөхцөлүүдийг уншаад зөвшөөрнө үү/)).toBeOnTheScreen();
     expect(bodies("POST /api/v1/me/consents")).toEqual([
-      { items: [{ kind: "terms", granted: false, version: "draft-2026-10" }] },
+      { items: [{ kind: "terms", granted: false, version: bundledVersions.terms }] },
     ]);
   });
 
@@ -273,8 +274,8 @@ describe("consents in Settings", () => {
     await waitFor(() => expect(calls("POST /api/v1/me/consents")).toHaveLength(1));
     expect(bodies("POST /api/v1/me/consents")[0]).toEqual({
       items: [
-        { kind: "ai_processing", granted: true, version: "draft-2026-10" },
-        { kind: "cross_border", granted: true, version: "draft-2026-10" },
+        { kind: "ai_processing", granted: true, version: bundledVersions.ai_processing },
+        { kind: "cross_border", granted: true, version: bundledVersions.cross_border },
       ],
     });
   });
@@ -332,8 +333,8 @@ test("the AI switch shows on while one part is still given, and off withdraws bo
   await waitFor(() => expect(calls("POST /api/v1/me/consents")).toHaveLength(1));
   expect(bodies("POST /api/v1/me/consents")[0]).toEqual({
     items: [
-      { kind: "ai_processing", granted: false, version: "draft-2026-10" },
-      { kind: "cross_border", granted: false, version: "draft-2026-10" },
+      { kind: "ai_processing", granted: false, version: bundledVersions.ai_processing },
+      { kind: "cross_border", granted: false, version: bundledVersions.cross_border },
     ],
   });
 });

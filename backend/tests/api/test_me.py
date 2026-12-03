@@ -107,7 +107,7 @@ async def test_a_new_text_version_asks_again(
         monkeypatch.setitem(consents.VERSIONS, "privacy", "draft-2027-01")
         state = {s["kind"]: s for s in (await c.get("/api/v1/me/consents", headers=h)).json()}
     assert state["privacy"]["granted"] is False
-    assert state["privacy"]["granted_version"] == "draft-2026-10"
+    assert state["privacy"]["granted_version"] == "draft-2026-12"
     assert state["terms"]["granted"] is True
 
 

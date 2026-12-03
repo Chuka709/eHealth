@@ -25,7 +25,7 @@ Kind = Literal[
 # then `just gen-client` so the app bundles the new version with the new text.
 VERSIONS: Final[dict[Kind, str]] = {
     "terms": "draft-2026-10",
-    "privacy": "draft-2026-10",
+    "privacy": "draft-2026-12",  # 2026-12: consent records kept anonymised 3 years (Q15)
     "sensitive_data": "draft-2026-10",
     "ai_processing": "draft-2026-10",
     "cross_border": "draft-2026-10",
